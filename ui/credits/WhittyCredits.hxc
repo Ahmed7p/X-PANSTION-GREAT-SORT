@@ -1,0 +1,43 @@
+package whitty.menu;
+
+import funkin.ui.credits.CreditsDataHandler;
+import funkin.util.SerializerUtil;
+import funkin.assets.Assets;
+import funkin.assets.Paths;
+
+@patch("funkin.ui.credits.CreditsState", "create")
+class WhittyCredits
+{
+  @:persistent
+  static var ADDED_CREDITS:Bool = false;
+
+  public static function prefix(state:PatchState):Void
+  {
+    if (ADDED_CREDITS) return; 
+    ADDED_CREDITS = true;
+    injectCredits();
+  }
+
+  public static function injectCredits(path:String = "ui/credits/whittyCredits"):Void
+  {
+    var jsonPath:String = Paths.json(path);
+
+    if (!jsonPath.exists())
+    {
+      trace('[WhittyCredits] Credits JSON not found at: ' + jsonPath);
+      return;
+    }
+
+    var rawJson:String = Assets.getText(jsonPath);
+    var parsed:Array<Dynamic> = SerializerUtil.fromJSON(rawJson);
+
+    if (parsed == null) return;
+
+    var i:Int = parsed.length - 1;
+    while (i >= 0)
+    {
+      CreditsDataHandler.CREDITS_DATA.entries.unshift(parsed[i]);
+      i--;
+    }
+  }
+}

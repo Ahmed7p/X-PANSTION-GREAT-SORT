@@ -1,0 +1,178 @@
+package whitty.options;
+
+import funkin.modding.module.Module;
+import funkin.ui.options.OptionsState;
+import funkin.ui.FullScreenScaleMode;
+import funkin.ui.mainmenu.MainMenuState;
+import funkin.ui.title.TitleState;
+import funkin.ui.title.AttractState;
+import funkin.save.ModSave;
+import funkin.modding.ModStore;
+import funkin.assets.Paths;
+import funkin.Assets;
+#if FEATURE_DEBUG_MENU
+import funkin.ui.debug.DebugMenuSubState;
+#end
+#if FEATURE_CHART_EDITOR
+import funkin.ui.debug.charting.ChartEditorState;
+#end
+
+class WhittyMenuOption extends Module
+{
+  @:persistent
+  static var addedTrailerVideo(default, null):Bool = false;
+
+  var addedTitle:Bool = false;
+  var changedIntroText:Bool = false;
+
+  var save:ModSave;
+
+  function get_shouldSetMenu():Bool
+  {
+    return save.data.WhittyMenu == 'Always On' || (save.data.WhittyMenu == 'Whitty Selected' && save.data.rememberedStartupCharacter == "whitty");
+  }
+
+  public function new()
+  {
+    super('WhittyMenuOption');
+
+    save = new ModSave();
+    save.bind("WhittyOptions", "FunkinCrew");
+
+    if (!addedTrailerVideo)
+    {
+      addedTrailerVideo = true;
+      AttractState.VIDEO_PATHS.insert(0, {path: Paths.videos('ui/title/attract/bonusWeekendTrailer')});
+      AttractState.VIDEO_PATHS.insert(0, {path: Paths.videos('ui/title/attract/xpansionTrailer')});
+    }
+  }
+
+  override function onUpdate(event:UpdateScriptEvent):Void
+  {
+    super.onUpdate(event);
+
+    if (FlxG.state is TitleState)
+    {
+      updateTitleScreen();
+    }
+    else if (FlxG.state is MainMenuState)
+    {
+      updateMainMenu();
+    }
+    else if (FlxG.state is OptionsState)
+    {
+      updateOptionsMenu();
+    }
+
+    #if !mobile
+    updateDesktopExtras();
+    #end
+  }
+
+  public function onStateChangeEnd(event:StateChangeScriptEvent):Void
+  {
+    addedTitle = false;
+  }
+
+  function updateTitleScreen():Void
+  {
+    FlxG.mouse.visible = false;
+    if (!shouldSetMenu) return;
+
+    if (!changedIntroText)
+    {
+      changedIntroText = true;
+      applyWhittyIntroText();
+    }
+
+    var state = FlxG.state;
+    if (!addedTitle && state.logoBl != null && state.gfDance != null && state.titleText != null && state.skippedIntro)
+    {
+      addedTitle = true;
+      addTitleScreenObjects();
+    }
+  }
+
+  function applyWhittyIntroText():Void
+  {
+    var fullText:String = Assets.getText(Paths.txt('ui/title/introTextWhitty'));
+    var lines:Array<String> = [for (line in fullText.split('\n')) if (line != '') line];
+    var entries:Array<Array<String>> = [for (line in lines) line.split('--')];
+
+    if (entries.length > 0)
+    {
+      FlxG.state.curWacky = entries[FlxG.random.int(0, entries.length - 1)];
+    }
+  }
+
+  function addTitleScreenObjects():Void
+  {
+    var cutoutOffset:Float = FullScreenScaleMode.gameCutoutSize.x / 2.5;
+    var state = FlxG.state;
+
+    state.gfDance.frames = Paths.getSparrowAtlas('ui/title/whitty-dance-title');
+    state.gfDance.animation.addByPrefix('danceLeft', 'whittyDanceTitle', 24, true);
+    state.gfDance.animation.addByPrefix('danceRight', 'whittyDanceTitle', 24, true);
+    state.gfDance.shader = state.swagShader.shader;
+    state.gfDance.x = 740 + cutoutOffset;
+    state.gfDance.y = 45;
+
+    state.logoBl.frames = Paths.getSparrowAtlas('ui/title/logo-bumpin-whitty');
+    state.logoBl.scale.set(1, 1);
+    state.logoBl.x = -100 + cutoutOffset;
+    state.logoBl.y = -10;
+    state.logoBl.animation.addByPrefix('bump', 'logo bumpin', 24, true);
+  }
+
+  function updateMainMenu():Void
+  {
+    var state = FlxG.state;
+    if (state.magenta == null) return;
+
+    swapGraphic(state.magenta, 'ui/main-menu/menu-bg-magenta-whitty', 'ui/main-menu/menu-bg-magenta', shouldSetMenu);
+    if (state.members[0] != null)
+    {
+      swapGraphic(state.members[0], 'ui/main-menu/menu-bg-whitty', 'ui/main-menu/menu-bg', shouldSetMenu);
+    }
+  }
+
+  function updateOptionsMenu():Void
+  {
+    var bg = FlxG.state?.members[0];
+    if (bg != null)
+    {
+      swapGraphic(bg, 'ui/main-menu/menu-bg-whitty', 'ui/main-menu/menu-bg', shouldSetMenu);
+    }
+  }
+
+  #if !mobile
+  function updateDesktopExtras():Void
+  {
+    #if FEATURE_CHART_EDITOR
+    if (FlxG.state is ChartEditorState)
+    {
+      var editor = FlxG.state;
+      if (editor.menuBG != null)
+      {
+        var useWhitty:Bool = editor.selectedVariation == 'whitty';
+        swapGraphic(editor.menuBG, 'ui/main-menu/menu-bg-desat-whitty', 'ui/main-menu/menu-bg-desat', useWhitty);
+      }
+    }
+    #end
+  }
+  #end
+
+  function swapGraphic(sprite:Dynamic, whittyAsset:String, defaultAsset:String, useWhitty:Bool):Void
+  {
+    if (sprite == null || sprite.graphic == null) return;
+
+    var key:String = sprite.graphic.key ?? sprite.graphic.assetPath ?? '';
+    var targetAsset:String = useWhitty ? whittyAsset : defaultAsset;
+    var expectedKey:String = Paths.image(defaultAsset);
+
+    if (key != expectedKey)
+    {
+      sprite.loadGraphic(Paths.image(targetAsset));
+    }
+  }
+}

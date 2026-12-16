@@ -1,0 +1,123 @@
+package whitty.stages;
+
+import funkin.play.stage.Stage;
+import flixel.math.FlxMath;
+import funkin.play.character.CharacterType;
+import funkin.graphics.shaders.AdjustColorShader;
+import funkin.graphics.shaders.DropShadowShader;
+import openfl.filters.ShaderFilter;
+import flixel.addons.display.FlxRuntimeShader;
+import funkin.play.PlayState;
+import funkin.assets.Paths;
+
+class WhittyAlleyBallisticErectStage extends WhittyAlleyErectStage
+{
+  var rimShader:DropShadowShader;
+  var ballisticShader:FlxRuntimeShader;
+  var thefunnyeffect:StageProp;
+
+  var whittyDefCamPos:Float = 200;
+  var playerDefCamPos:Float = 900;
+
+  public function new()
+  {
+    super('whittyAlleyBallisticErect');
+  }
+
+  override function buildStage()
+  {
+    super.buildStage();
+
+    if (save.data.whittyShaders)
+    {
+      colorShaderGf.brightness = 3;
+      colorShaderGf.hue = -15;
+      colorShaderGf.contrast = 10;
+      colorShaderGf.saturation = 14;
+
+      colorShaderDad.brightness = -27;
+      colorShaderDad.hue = -8;
+      colorShaderDad.contrast = 33;
+      colorShaderDad.saturation = 10;
+
+      ballisticShader = new FlxRuntimeShader(Assets.getText(Paths.frag("ui/shaders/chromaticAberrationShader")));
+      FlxG.game.setFilters([new ShaderFilter(ballisticShader)]);
+      ballisticShader.setFloat("force", 0.1);
+    }
+
+    thefunnyeffect = getNamedProp('thefunnyeffect');
+    if (thefunnyeffect != null)
+    {
+      thefunnyeffect.cameras = [PlayState.instance.camHUD];
+      thefunnyeffect.setGraphicSize(FlxG.width, FlxG.height);
+      thefunnyeffect.updateHitbox();
+      thefunnyeffect.zIndex = 200;
+    }
+  }
+
+  override function onDestroy()
+  {
+    super.onDestroy();
+    if (save.data.whittyShaders) FlxG.game.setFilters([]);
+  }
+
+  public override function onCountdownStart(event:CountdownScriptEvent):Void
+  {
+    super.onCountdownStart(event);
+    if (PlayState.instance != null && PlayState.instance.currentStage != null)
+    {
+      whittyDefCamPos = PlayState.instance.currentStage.getDad().cameraFocusPoint.x - FlxG.camera.width * 0.5;
+      playerDefCamPos = PlayState.instance.currentStage.getBoyfriend().cameraFocusPoint.x - FlxG.camera.width * 0.5;
+    }
+  }
+
+  public function onGameOver(event:ScriptEvent)
+  {
+    super.onGameOver(event);
+    if (getBoyfriend() != null) getBoyfriend().shader = null;
+  }
+
+  override function addCharacter(character:BaseCharacter, charType:CharacterType):Void
+  {
+    super.addCharacter(character, charType);
+
+    if (!save.data.whittyShaders) return;
+
+    switch (charType)
+    {
+      case CharacterType.BF:
+        rimShader = new DropShadowShader();
+        rimShader.setAdjustColor(-12, -15, -6, -25);
+        rimShader.color = 0xFF91005A;
+        character.shader = rimShader;
+        rimShader.attachedSprite = character;
+        rimShader.angle = 180;
+
+        character.animation.onFrameChange.add(function()
+        {
+          if (getBoyfriend() != null)
+          {
+            rimShader.updateFrameInfo(getBoyfriend().frame);
+          }
+        });
+
+      case CharacterType.DAD:
+        character.shader = colorShaderDad;
+      case CharacterType.GF:
+        character.shader = colorShaderGf;
+
+      default:
+    }
+  }
+
+  override function onUpdate(ev)
+  {
+    super.onUpdate(ev);
+
+    if (save.data.whittyShaders && ballisticShader != null)
+    {
+      var cameraPosVal:Float = FlxG.camera.scroll.x;
+      ballisticShader.setFloat("force", FlxMath.remapToRange(cameraPosVal, playerDefCamPos, whittyDefCamPos, 0.04, 0.3));
+    }
+  }
+}

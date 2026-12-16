@@ -1,0 +1,47 @@
+package funkin.save;
+
+import funkin.save.Save;
+
+/**
+ * A drop-in `FlxSave` wrapper backed by `Save.instance.modOptions`.
+ *
+ * Used in scripts where `flixel.util.FlxSave` is blacklisted,
+ * allowing mods to bind, read, and persist save data safely through Funkin's save system.
+ *
+ * by Ahmed7p39
+ */
+class ModSave
+{
+  public var data:Dynamic;
+
+  public function new()
+  {
+    data = {};
+  }
+
+  var saveName:String = "";
+
+  public function bind(name:String, ?path:String):Bool
+  {
+    if (name == null || name == "") return false;
+    saveName = name;
+
+    if (!Save.instance.modOptions.exists(name))
+    {
+      Save.instance.modOptions.set(name, data);
+      return true;
+    }
+
+    var existing:Dynamic = Save.instance.modOptions.get(name, data);
+    data = existing != null ? existing : data;
+    return true;
+  }
+
+  public function flush():Bool
+  {
+    if (saveName == null || saveName == "") return false;
+    Save.instance.modOptions.set(saveName, data);
+    Save.instance.flush();
+    return true;
+  }
+}

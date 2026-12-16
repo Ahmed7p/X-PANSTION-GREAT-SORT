@@ -1,0 +1,16 @@
+{
+  "version": "1.0.0",
+  "name": "Bonus Week Stickers",
+  "artist": "2SALTY",
+  "stickers": [
+    "ui/loading/stickers/graphics/stickers-set-1/sticker-bf-1",
+    "ui/loading/stickers/graphics/stickers-set-1/sticker-bf-2",
+    "ui/loading/stickers/graphics/stickers-set-1/sticker-bf-3",
+    "ui/loading/stickers/graphics/stickers-set-1/sticker-gf-1",
+    "ui/loading/stickers/graphics/stickers-set-1/sticker-gf-2",
+    "ui/loading/stickers/graphics/stickers-set-1/sticker-gf-3",
+    "ui/loading/stickers/graphics/stickers-set-whitty-1/sticker-whitty-1",
+    "ui/loading/stickers/graphics/stickers-set-whitty-1/sticker-whitty-2",
+    "ui/loading/stickers/graphics/stickers-set-whitty-1/sticker-whitty-3"
+  ]
+}
