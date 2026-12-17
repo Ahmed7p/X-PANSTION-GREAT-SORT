@@ -15,6 +15,7 @@ import funkin.input.FunkinAction;
 import funkin.util.InputUtil;
 import funkin.mobile.input.ControlsHandler;
 import funkin.modding.ModStore;
+import funkin.assets.Paths;
 import Reflect;
 
 using funkin.util.tools.StringTools;
@@ -61,7 +62,7 @@ class BonusWeekendStoryWarning extends MusicBeatSubState
     background.alpha = 0.5;
     add(background);
 
-    warning = new FunkinSprite(0, 0).loadTextureAtlas('whitty/freeplay/whittyStoryWarning', 'shared');
+    warning = new FunkinSprite(0, 0).loadTextureAtlas('ui/story-mode/whittyStoryWarning');
     warning.animation.play();
     warning.animation.curAnim.looped = true;
     warning.screenCenter(0x01);

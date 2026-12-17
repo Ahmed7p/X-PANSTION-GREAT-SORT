@@ -2,8 +2,8 @@
   "version": "1.0.0",
   "name": "V.S. Whitty (placeholder)",
   "artists": ["Whitty him fucking self"],
-  "albumArtAsset": "ui/freeplay/album/whittyplaceholder",
-  "albumTitleAsset": "ui/freeplay/album/whittyplaceholder-text",
+  "albumArtAsset": "ui/freeplay/albums/whittyplaceholder",
+  "albumTitleAsset": "ui/freeplay/albums/whittyplaceholder-text",
   "albumTitleOffsets": [-15, 0],
   "albumOSTName": "VS WHITTY OST"
 }

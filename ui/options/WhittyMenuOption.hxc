@@ -27,6 +27,8 @@ class WhittyMenuOption extends Module
 
   var save:ModSave;
 
+  var shouldSetMenu(get, never):Bool;
+
   function get_shouldSetMenu():Bool
   {
     return save.data.WhittyMenu == 'Always On' || (save.data.WhittyMenu == 'Whitty Selected' && save.data.rememberedStartupCharacter == "whitty");
@@ -110,14 +112,14 @@ class WhittyMenuOption extends Module
     var cutoutOffset:Float = FullScreenScaleMode.gameCutoutSize.x / 2.5;
     var state = FlxG.state;
 
-    state.gfDance.frames = Paths.getSparrowAtlas('ui/title/whitty-dance-title');
+    state.gfDance.frames = funkin.Paths.getSparrowAtlas('ui/title/whitty-dance-title');
     state.gfDance.animation.addByPrefix('danceLeft', 'whittyDanceTitle', 24, true);
     state.gfDance.animation.addByPrefix('danceRight', 'whittyDanceTitle', 24, true);
     state.gfDance.shader = state.swagShader.shader;
     state.gfDance.x = 740 + cutoutOffset;
     state.gfDance.y = 45;
 
-    state.logoBl.frames = Paths.getSparrowAtlas('ui/title/logo-bumpin-whitty');
+    state.logoBl.frames = funkin.Paths.getSparrowAtlas('ui/title/logo-bumpin-whitty');
     state.logoBl.scale.set(1, 1);
     state.logoBl.x = -100 + cutoutOffset;
     state.logoBl.y = -10;

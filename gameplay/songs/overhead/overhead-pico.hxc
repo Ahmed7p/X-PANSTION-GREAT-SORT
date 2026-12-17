@@ -44,6 +44,8 @@ import funkin.assets.Paths;
 
 class OverheadPicoMixSong extends Song
 {
+  var save:ModSave;
+
   function new()
   {
     super('overhead', {
@@ -68,6 +70,7 @@ class OverheadPicoMixSong extends Song
 
   // cutscene objects
   var whittyCutSound:FunkinSound;
+  var whittyCutSequence:Sequence;
   var whittyCutSequenceData:Array<SequenceData>;
   var fakeWhitty:FunkinSprite;
   var motherTrucker:FunkinSprite;
@@ -372,6 +375,8 @@ class OverheadPicoMixSong extends Song
     lastStep = event.step;
   }
 
+  var hasUsedModChart:Bool;
+
   /**
    * A custom step function that's only activated when modcharts are enabled
    * fuck
@@ -595,6 +600,9 @@ class OverheadPicoMixSong extends Song
     rageMeterFull?.clipRect?.put();
   }
 
+  var rageMeterGroup:FlxTypedSpriteGroup;
+  var rageMeterFull:FunkinSprite;
+
   function setupRageMeter():Void
   {
     rageMeterGroup = new FlxTypedSpriteGroup();
@@ -642,6 +650,10 @@ class OverheadPicoMixSong extends Song
   }
 
   //---------------------------------------------------------------------------- CUTSCENE STUFF
+
+  var waterScreenSplash:FunkinSprite;
+
+  var conversation:WhittyConvoSystem;
 
   function setupConversation()
   {
@@ -773,7 +785,7 @@ class OverheadPicoMixSong extends Song
             time: 1,
             callback: () ->
             {
-              conversation.playMusic('whitty/talkingSmackTension', 0.6);
+              conversation.playMusic(Paths.sound('gameplay/songs/overhead/cutscene/music/talkingSmackTension'), 0.6);
               conversation.playOpponentBubbleAnim('PissedBubble');
 
               conversation.playNextDialogue();
@@ -1248,6 +1260,11 @@ class OverheadPicoMixSong extends Song
   }
 
   var stabbedPico:FunkinSprite;
+  var carLightTween:FunkinSprite;
+  var bulletOverhead:FunkinSprite;
+  var wallKnife:FunkinSprite;
+  var doomsday:FunkinSprite; // AVENGERS DOOMSDAY REFRENCE !!!!
+  var flashback:FunkinSprite;
   var pissedWhitty:FunkinSprite;
   var neneDies:FunkinSprite;
   var behindWhittyDarkness:FlxSprite;
@@ -1301,8 +1318,6 @@ class OverheadPicoMixSong extends Song
     carLightTween.visible = false;
     currentStage.add(carLightTween);
 
-
-
     bulletOverhead = FunkinSprite.createTextureAtlas(1100, 500, 'gameplay/stages/whittyAlleyErect/bulletOverhead');
     bulletOverhead.anim.addByFrameLabel('bulletOverhead', 'bulletOverhead', 24, false);
     currentStage.add(bulletOverhead);
@@ -1319,7 +1334,6 @@ class OverheadPicoMixSong extends Song
     currentStage.add(behindWhittyDarkness);
     behindWhittyDarkness.zIndex = 53;
     behindWhittyDarkness.alpha = 0.01;
-
 
     doomsday = new FunkinSprite(0, 0).loadTexture('gameplay/stages/whittyAlleyErect/doomsday');
     currentStage.add(doomsday);
@@ -1388,7 +1402,7 @@ class OverheadPicoMixSong extends Song
     PlayState.instance.currentStage.getNamedProp('lampLight').loadGraphic(Paths.image('gameplay/stages/whittyAlleyBallisticErect/lampLight').toFlxGraphicAsset());
     PlayState.instance.currentStage.getNamedProp('floorLight').loadGraphic(Paths.image('gameplay/stages/whittyAlleyBallisticErect/floorLight').toFlxGraphicAsset());
 
-    fakeBallisticBG = new FunkinSprite(-1000, -410).loadSparrow('gameplay/stages/whittyAlleyBallisticErect/ballisticAlleyErect');
+    var fakeBallisticBG = new FunkinSprite(-1000, -410).loadSparrow('gameplay/stages/whittyAlleyBallisticErect/ballisticAlleyErect');
     fakeBallisticBG.animation.addByPrefix('idle', 'mainBGMAINBASE', 24, true);
     fakeBallisticBG.animation.play('idle');
     currentStage.add(fakeBallisticBG);
@@ -1399,26 +1413,26 @@ class OverheadPicoMixSong extends Song
     imSoOurple.zIndex = 41;
     imSoOurple.alpha = 0;
 
-    alleyRim = new FunkinSprite(-1000, -500).loadTexture('gameplay/stages/whittyAlleyBallisticErect/alleyRim');
+    var alleyRim = new FunkinSprite(-1000, -500).loadTexture('gameplay/stages/whittyAlleyBallisticErect/alleyRim');
     alleyRim.zIndex = 41;
     currentStage.add(alleyRim);
 
-    overlay1 = new FunkinSprite(1210, -620).loadTexture('gameplay/stages/whittyAlleyBallisticErect/overlay1');
+    var overlay1 = new FunkinSprite(1210, -620).loadTexture('gameplay/stages/whittyAlleyBallisticErect/overlay1');
     overlay1.zIndex = 120;
     PlayState.instance.currentStage.add(overlay1);
     overlay1.blend = 11;
 
-    overlay2 = new FunkinSprite(1210, -620).loadTexture('gameplay/stages/whittyAlleyBallisticErect/overlay2');
+    var overlay2 = new FunkinSprite(1210, -620).loadTexture('gameplay/stages/whittyAlleyBallisticErect/overlay2');
     overlay2.zIndex = 121;
     PlayState.instance.currentStage.add(overlay2);
     overlay2.blend = 9;
 
-    overlay3 = new FunkinSprite(1210, -620).loadTexture('gameplay/stages/whittyAlleyBallisticErect/overlay3');
+    var overlay3 = new FunkinSprite(1210, -620).loadTexture('gameplay/stages/whittyAlleyBallisticErect/overlay3');
     overlay3.zIndex = 122;
     PlayState.instance.currentStage.add(overlay3);
     overlay3.blend = 11;
 
-    overlay4 = new FunkinSprite(1210, -620).loadTexture('gameplay/stages/whittyAlleyBallisticErect/overlay4');
+    var overlay4 = new FunkinSprite(1210, -620).loadTexture('gameplay/stages/whittyAlleyBallisticErect/overlay4');
     overlay4.zIndex = 123;
     PlayState.instance.currentStage.add(overlay4);
     overlay4.blend = 11;
@@ -1462,7 +1476,7 @@ class OverheadPicoMixSong extends Song
 
   function setBallisticStageTwo()
   {
-    sketch = new FunkinSprite(-1005, -330).loadSparrow('gameplay/stages/whittyAlleyBallisticErect/sketchErect');
+    var sketch = new FunkinSprite(-1005, -330).loadSparrow('gameplay/stages/whittyAlleyBallisticErect/sketchErect');
     sketch.animation.addByPrefix('idle', 'sketch', 24, true);
     sketch.animation.play('idle');
     PlayState.instance.currentStage.add(sketch);
@@ -1488,20 +1502,20 @@ class OverheadPicoMixSong extends Song
     //FlxG.camera.fade(0xFF000000, 0, false);
 
 
-    blackScreen = new FlxSprite(-100, -100).makeGraphic(FlxG.width * 2, FlxG.height * 2, 0xFF000000);
+    var blackScreen = new FlxSprite(-100, -100).makeGraphic(FlxG.width * 2, FlxG.height * 2, 0xFF000000);
     blackScreen.cameras = [PlayState.instance.camCutscene];
     PlayState.instance.add(blackScreen);
     blackScreen.alpha = 0;
     blackScreen.zIndex = 400;
 
-    endOfDemo = new FunkinSprite(0, 0).loadTexture('gameplay/stages/whittyAlleyErect/endOfDemo');
+    var endOfDemo = new FunkinSprite(0, 0).loadTexture('gameplay/stages/whittyAlleyErect/endOfDemo');
     endOfDemo.cameras = [PlayState.instance.camCutscene];
     PlayState.instance.add(endOfDemo);
     endOfDemo.setPosition(FlxG.width - endOfDemo.width - 15, FlxG.height - endOfDemo.height - 15);
     endOfDemo.zIndex = 401;
     endOfDemo.alpha = 0;
 
-    continued = new FunkinSprite(0, 0).loadTexture('gameplay/stages/whittyAlleyErect/continued');
+    var continued = new FunkinSprite(0, 0).loadTexture('gameplay/stages/whittyAlleyErect/continued');
     continued.cameras = [PlayState.instance.camCutscene];
     PlayState.instance.add(continued);
     continued.setPosition(FlxG.width - continued.width - 15, FlxG.height - continued.height - 15);
@@ -1535,7 +1549,7 @@ class OverheadPicoMixSong extends Song
     djDarnell.zIndex = 51;
     djDarnell.visible = false;
 
-    bombGraphic = FunkinSprite.createTextureAtlas(0, 0, 'gameplay/songs/overhead/xplodeTimer/bombGraphic');
+    var bombGraphic = FunkinSprite.createTextureAtlas(0, 0, 'gameplay/songs/overhead/xplodeTimer/bombGraphic');
     bombGraphic.anim.addByFrameLabel('bombIdle', 'bombIdle', 24, false);
     bombGraphic.anim.addByFrameLabel('bombIntro', 'bombIntro', 24, false);
     bombGraphic.anim.addByFrameLabel('bombPanic1', 'bombPanic1', 24, false);
@@ -1546,14 +1560,14 @@ class OverheadPicoMixSong extends Song
     bombGraphic.zIndex = 310;
     bombGraphic.cameras = [PlayState.instance.camCutscene];
 
-    theFuseBar = new FlxBar(bombGraphic.x + 114, bombGraphic.y - 333, FlxBarFillDirection.BOTTOM_TO_TOP, 19, 411);
+    var theFuseBar = new FlxBar(bombGraphic.x + 114, bombGraphic.y - 333, FlxBarFillDirection.BOTTOM_TO_TOP, 19, 411);
     theFuseBar.createImageBar(null, Paths.image('gameplay/songs/overhead/xplodeTimer/fuse').toFlxGraphicAsset(), 0x0);
     theFuseBar.value = 0;
     PlayState.instance.add(theFuseBar);
     theFuseBar.zIndex = 308;
     theFuseBar.cameras = [PlayState.instance.camCutscene];
 
-    fuseBurn = new FunkinSprite(0, 0).loadSparrow('gameplay/songs/overhead/xplodeTimer/fuseBurn');
+    var fuseBurn = new FunkinSprite(0, 0).loadSparrow('gameplay/songs/overhead/xplodeTimer/fuseBurn');
     fuseBurn.animation.addByPrefix('fuseBurn', 'fuseBurn', 24, true);
     fuseBurn.animation.play('fuseBurn');
     PlayState.instance.add(fuseBurn);
@@ -1575,7 +1589,7 @@ class OverheadPicoMixSong extends Song
     PlayState.instance.add(waitAsecondImWhite);
     waitAsecondImWhite.alpha = 0;
 
-    whitRoute = new FunkinSprite(0, 0).loadSparrow('gameplay/stages/whittyAlleyErect/whitRoute');
+    var whitRoute = new FunkinSprite(0, 0).loadSparrow('gameplay/stages/whittyAlleyErect/whitRoute');
     whitRoute.animation.addByPrefix('thankYou', 'thankYou', 1, true);
     whitRoute.animation.addByPrefix('proceed', 'proceed', 24, false);
     whitRoute.setPosition(400, 40);
@@ -1619,7 +1633,7 @@ class OverheadPicoMixSong extends Song
             callback: () ->
             {
               PlayState.instance.currentStage.getBoyfriend().playAnimation('picoBallisticIntroStandUp', true, false);
-              whittyCutSound = FunkinSound.playSoundOnce(Paths.sound('gameplay/songs/overhead/cutscene/pico/picoStand'));
+              whittyCutSound = FunkinSound.playSoundOnce(Paths.sound('gameplay/songs/ballistic/cutscene/pico/picoStand'));
               conversation.playNextDialogue();
             }
           },
@@ -1649,7 +1663,7 @@ class OverheadPicoMixSong extends Song
             callback: () ->
             {
               PlayState.instance.currentStage.getBoyfriend().playAnimation('picoBallisticIntroHuh', true, false);
-              whittyCutSound = FunkinSound.playSoundOnce(Paths.sound('gameplay/songs/overhead/cutscene/pico/picoRemorse'));
+              whittyCutSound = FunkinSound.playSoundOnce(Paths.sound('gameplay/songs/ballistic/cutscene/pico/picoRemorse'));
             }
           }
         ];
@@ -1663,7 +1677,7 @@ class OverheadPicoMixSong extends Song
             callback: () ->
             {
               PlayState.instance.currentStage.getBoyfriend().playAnimation('picoBallisticIntroThink', true, false);
-              whittyCutSound = FunkinSound.playSoundOnce(Paths.sound('gameplay/songs/overhead/cutscene/pico/picoShuffle'));
+              whittyCutSound = FunkinSound.playSoundOnce(Paths.sound('gameplay/songs/ballistic/cutscene/pico/picoShuffle'));
               conversation.allowFastForwarding = true;
               conversation.playNextDialogue();
             }
@@ -1681,7 +1695,7 @@ class OverheadPicoMixSong extends Song
               conversation.playOpponentBubbleAnim('GlitchClose');
               conversation.allowFastForwarding = false;
               PlayState.instance.currentStage.getBoyfriend().playAnimation('picoBallisticIntroAuraFarm', true, false);
-              whittyCutSound = FunkinSound.playSoundOnce(Paths.sound('gameplay/songs/overhead/cutscene/pico/picoBallisticSounds'));
+              whittyCutSound = FunkinSound.playSoundOnce(Paths.sound('gameplay/songs/ballistic/cutscene/pico/picoBallisticSounds'));
               whittyCutsceneCamera(1, 2.3, true, 120, 90, 2.3, FlxEase.smootherStepInOut, FlxEase.smootherStepInOut);
             }
           },
@@ -1707,7 +1721,7 @@ class OverheadPicoMixSong extends Song
             time: 8.7,
             callback: () ->
             {
-              conversation.playMusic('whitty/nawww', 0.8);
+              conversation.playMusic(Paths.sound('gameplay/songs/overhead/cutscene/music/nawww'), 0.8);
             }
           },
           {time: 9.3, callback: () -> whittyCutsceneCamera(0.85, 1, true, -330, -60, 1, FlxEase.expoOut, FlxEase.expoOut)},
@@ -1850,7 +1864,7 @@ class OverheadPicoMixSong extends Song
         time: 0,
         callback: () ->
         {
-          conversation.playMusic('whitty/overheadPicoEnding', 1, 0);
+          conversation.playMusic(Paths.sound('gameplay/songs/overhead/cutscene/music/overheadPicoEnding'), 1, 0);
         }
       },
       {
@@ -2268,7 +2282,7 @@ class OverheadPicoMixSong extends Song
           
           if (save.data.whittyShaders)
         {
-          ballisticShader = new FlxRuntimeShader(Assets.getText(Paths.frag("chromaticAberrationShader")));
+          ballisticShader = new FlxRuntimeShader(Assets.getText(Paths.frag("ui/shaders/chromaticAberrationShader")));
           PlayState.instance.camGame.filters = [new ShaderFilter(ballisticShader)];
           PlayState.instance.camHUD.filters = [new ShaderFilter(ballisticShader)];
           PlayState.instance.camCutscene.filters = [new ShaderFilter(ballisticShader)];
@@ -2311,9 +2325,9 @@ class OverheadPicoMixSong extends Song
         time: 1889 / 24 + 0.1,
         callback: () ->
         {
-          whittyCutSound = FunkinSound.playSoundOnce(Paths.sound('gameplay/songs/overhead/cutscene/pico/picoGasp'));
+          whittyCutSound = FunkinSound.playSoundOnce(Paths.sound('gameplay/songs/ballistic/cutscene/pico/picoGasp'));
           PlayState.instance.currentStage.getBoyfriend().playAnimation('picoBallisticIntroGasp', true, false);
-          conversation.playMusic('whitty/siren', 0.6, 3);
+          conversation.playMusic(Paths.sound('gameplay/songs/overhead/cutscene/music/siren'), 0.6, 3);
         }
       },
       {
@@ -2343,12 +2357,12 @@ class OverheadPicoMixSong extends Song
         }
       }
     ];
-    var whittyCutSequence = new Sequence(whittyCutSequenceData);
+    whittyCutSequence = new Sequence(whittyCutSequenceData);
   }
 
   function startVideo()
   {
-    VideoCutscene.play(Paths.videos('whittyDemoCredits'), CutsceneType.ENDING);
+    VideoCutscene.play(Paths.videos('ui/credits/whittyDemoCredits'), CutsceneType.ENDING);
   }
 }
 

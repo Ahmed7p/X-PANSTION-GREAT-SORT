@@ -42,6 +42,7 @@ class OverheadSong extends Song
 
   // cutscene objects
   var whittyCutSound:FunkinSound;
+  var whittyCutSequence:Sequence;
   var whittyCutSequenceData:Array<SequenceData>;
   var conversation:WhittyConvoSystem;
 
@@ -470,7 +471,7 @@ class OverheadSong extends Song
         PlayState.instance.tweenCameraToPosition(whittyPos[0] - 100, whittyPos[1], 4, FlxEase.cubeInOut);
         PlayState.instance.tweenCameraZoom(1, 4, true, FlxEase.cubeInOut);
         currentStage.getDad().playAnimation('WhittyBallisticCutscene', true);
-        whittyCutSound = FunkinSound.playSoundOnce(Paths.sound('gameplay/songs/overhead/cutscene/windLmao'));
+        whittyCutSound = FunkinSound.playSoundOnce(Paths.sound('gameplay/songs/overhead/cutscene/ending/windLmao'));
         FlxTween.tween(thefunnyeffect, {alpha: 0.5}, 6, {ease: FlxEase.quadOut});
         FlxTween.tween(PlayState.instance.camHUD, {alpha: 0}, 3);
       }

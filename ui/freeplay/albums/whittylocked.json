@@ -2,8 +2,8 @@
   "version": "1.0.0",
   "name": "V.S. Whitty: X-PANSION Vol. 2",
   "artists": ["swagsalt"],
-  "albumArtAsset": "ui/freeplay/album/whittylocked",
-  "albumTitleAsset": "ui/freeplay/album/whittyvol2-text",
+  "albumArtAsset": "ui/freeplay/albums/whittylocked",
+  "albumTitleAsset": "ui/freeplay/albums/whittyvol2-text",
   "albumTitleOffsets": [-15, 0],
   "albumOSTName": "VS WHITTY OST",
   "discordRPCImage": "https://raw.githubusercontent.com/FNF-Gooey-Mix/GooeyMixDiscordIcons/refs/heads/main/assets/album-covers/whittyvol1pico.png"

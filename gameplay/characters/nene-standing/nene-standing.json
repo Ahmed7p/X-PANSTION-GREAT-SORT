@@ -78,7 +78,7 @@
     {
       "name": "neneShowUp",
       "prefix": "neneShowUp",
-      "assetPath": "shared:characters/nene-whitty/neneLoFightCutscene",
+      "assetPath": "gameplay/characters/nene-standing/cutscene/neneLoFightCutscene",
       "offsets": [11, 884]
     }
   ]

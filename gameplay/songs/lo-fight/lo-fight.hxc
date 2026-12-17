@@ -17,6 +17,7 @@ import funkin.data.song.SongRegistry;
 import flixel.util.FlxColor;
 import funkin.play.cutscene.dialogue.FunkinTypeText;
 import flixel.math.FlxPoint;
+import funkin.assets.Paths;
 
 using StringTools;
 
@@ -38,10 +39,16 @@ class LoFightSong extends Song
   // cutscene objects
   var conversation:WhittyConvoSystem;
 
+  var whittyCutSequence:Sequence;
+
+  var whittyCutSequenceData:Array<SequenceData>;
+
   public override function isSongNew(currentDifficulty:String, currentVariation:String):Bool
   {
     return !Save.instance.hasBeatenSong(this.id, null, this.variation);
   }
+
+  var hasPlayedCutscene:Bool = false;
 
   public override function onCountdownStart(event:CountdownScriptEvent):Void
   {
@@ -69,6 +76,8 @@ class LoFightSong extends Song
     super.onSongRetry(event);
     if (!PlayState.instance.isChartingMode && PlayStatePlaylist.isStoryMode) PlayState.instance.camHUD.alpha = 1;
   }
+
+  var whittyCutSound:FunkinSound;
 
   function onCreate(event:ScriptEvent):Void
   {
@@ -121,7 +130,7 @@ class LoFightSong extends Song
             time: 0.7,
             callback: () ->
             {
-              var whittyCutSound:FunkinSound = FunkinSound.playSoundOnce(Paths.sound('gameplay/songs/lo-fight/cutscene/skeepdoop'));
+              whittyCutSound = FunkinSound.playSoundOnce(Paths.sound('gameplay/songs/lo-fight/cutscene/skeepdoop'));
               conversation.cutsceneSounds.push(whittyCutSound);
               conversation.playBFSingAnim(0);
             }
@@ -361,6 +370,7 @@ class LoFightSong extends Song
         time: 8.3,
         callback: () ->
         {
+          trace('Starting lo-fight dialogue, entry: ' + conversation.currentConversationEntry);
           conversation.start();
         }
       }

@@ -12,6 +12,7 @@ import flixel.util.FlxTimer;
 import funkin.graphics.shaders.AdjustColorShader;
 import funkin.graphics.shaders.Grayscale;
 import flixel.util.FlxColor;
+import funkin.assets.Paths;
 
 using funkin.util.tools.MapTools;
 using StringTools;
@@ -59,8 +60,8 @@ class LockBallisticPicoMix extends Module
       sprite.kill();
       event.targetState.grpCapsules.members[0].add(sprite);
 
-      whittyLaughingSound = FunkinSound.load(Paths.sound("whitty/whittylaughing"), 0.5);
-      whittyLaughingSoundRare = FunkinSound.load(Paths.sound("whitty/whittyGooLaugh"), 1);
+      whittyLaughingSound = FunkinSound.loadSound(Paths.sound("ui/freeplay/whittylaughing"), {volume: 0.5});
+      whittyLaughingSoundRare = FunkinSound.loadSound(Paths.sound("ui/freeplay/whittyGooLaugh"));
     }
   }
 
@@ -108,7 +109,7 @@ class LockBallisticPicoMix extends Module
       changedCapsules.set(cap, lock);
       cap.onConfirm = () ->
       {
-        FunkinSound.playOnce(Paths.sound("CS_locked"), 0.5);
+        FunkinSound.playOnce(Paths.sound("ui/character-select/sounds/locked"), {volume: 0.5});
 
         whittyLaughingSound?.stop();
         whittyLaughingSoundRare?.stop();

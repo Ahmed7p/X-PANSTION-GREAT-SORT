@@ -17,11 +17,9 @@ class WhittyMainMenu extends Module
   override public function onStateChangeEnd(event:StateChangeScriptEvent)
   {
     super.onStateChangeEnd(event);
-    if (!Std.isOfType(event.targetState, MainMenuState)) return;
-
     var originalText:String = FlxG.state.rightWatermarkText.text;
 
-    var metadata:ModMetadata = PolymodHandler.modFileSystem.getMetadataById("whittyxpansion");
+    var metadata:ModMetadata = PolymodHandler.getMetadataByModId("whittyxpansion");
     var version:String = Version.toString(metadata.modVersion);
 
     FlxG.state.rightWatermarkText.text = "V.S. Whitty: X-PANSION v" + version;

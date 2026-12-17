@@ -17,6 +17,8 @@ import StringTools;
 
 class WhittyAlleyErectStage extends Stage
 {
+  var save:ModSave;
+
   public function new()
   {
     super('whittyAlleyErect');

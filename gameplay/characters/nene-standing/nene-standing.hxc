@@ -116,9 +116,15 @@ class NeneStandingCharacter extends MultiAnimateAtlasCharacter
 
   override public function onSongStart(event:ScriptEvent):Void
   {
-    super.onSongStart();
+    super.onSongStart(event);
 
-    analyzer = new SpectralAnalyzer(FlxG.sound.music._channel.__audioSource, wavelengths.length, 0.1, 40);
+    dumpSound();
+
+    @:privateAccess
+    var source = FlxG.sound?.music?._source;
+    if (source == null || source.buffer == null) return;
+
+    analyzer = new SpectralAnalyzer(source, wavelengths.length, 0.1, 40);
     // A-Bot tuning...
     analyzer.minDb = -65;
     analyzer.maxDb = -25;
@@ -135,13 +141,13 @@ class NeneStandingCharacter extends MultiAnimateAtlasCharacter
 
   override public function onSongRetry(event:SongRetryEvent):Void
   {
-    super.onSongRetry();
+    super.onSongRetry(event);
     dumpSound();
   }
 
   override public function onSongEnd(event:ScriptEvent):Void
   {
-    super.onSongEnd();
+    super.onSongEnd(event);
     dumpSound();
   }
 
@@ -180,23 +186,50 @@ class NeneStandingCharacter extends MultiAnimateAtlasCharacter
 
   public function drawViz():Void
   {
-    analyzerLevelsCache = analyzer != null ? analyzer.getLevels(analyzerLevelsCache) : getDefaultLevels();
+    if (wavelengths == null || wavelengths.length == 0) return;
+
+    var levels:Array<Bar> = null;
+    if (analyzer != null)
+    {
+      levels = analyzer.getLevels(analyzerLevelsCache);
+      if (levels != null)
+      {
+        analyzerLevelsCache = levels;
+      }
+    }
+
+    var isMuted:Bool = (FlxG.sound == null || FlxG.sound.volume == 0 || FlxG.sound.muted);
 
     for (i in 0...wavelengths.length)
     {
-      final value:Float = (FlxG.sound.volume == 0 || FlxG.sound.muted) ? 0 : analyzerLevelsCache[i].value;
-      final wavelength:WavelengthHandler = wavelengths[i];
+      var wavelength:WavelengthHandler = wavelengths[i];
+      if (wavelength == null) continue;
 
-      final animFrame:Int = 6 - Math.round(value * 6);
-      wavelength.visible = animFrame < 6;
+      var barVal:Float = 0;
+      if (!isMuted && levels != null && i < levels.length && levels[i] != null)
+      {
+        barVal = levels[i].value;
+      }
 
-      wavelength.drawFrame(IntTools.clamp(animFrame, 0, 5));
+      var animFrame:Int = 6 - Math.round(barVal * 6);
+      var isVisible:Bool = animFrame < 6;
+      wavelength.visible = isVisible;
+
+      if (isVisible)
+      {
+        var clamped:Int = IntTools.clamp(animFrame, 0, 5);
+        wavelength.drawFrame(clamped);
+      }
     }
   }
 
   public function dumpSound():Void
   {
-    analyzer = null;
+    if (analyzer != null)
+    {
+      analyzer.dispose();
+      analyzer = null;
+    }
   }
 
   function getDefaultLevels():Array<Bar>
@@ -219,6 +252,7 @@ class NeneStandingCharacter extends MultiAnimateAtlasCharacter
 
   override public function destroy():Void
   {
+    dumpSound();
     super.destroy();
     while (wavelengths.length > 0)
       wavelengths.shift().destroy();
@@ -279,7 +313,7 @@ class WavelengthHandler
   public static function create(symbol:SymbolItem):WavelengthHandler
   {
     var timeline:Timeline = new Timeline(null, symbol.timeline.parent, symbol.timeline.name);
-    timeline.frameCount = symbol.timeline.frameCount;
+    Reflect.setField(timeline, "frameCount", symbol.timeline.frameCount);
 
     var layer:Layer = new Layer(timeline);
     timeline.layers.push(layer);
@@ -320,7 +354,14 @@ class WavelengthHandler
 
   public function drawFrame(frame:Int):Void
   {
-    element.frame = graphics[frame]?.imageFrame.frame;
+    if (element == null || graphics == null || graphics.length == 0) return;
+    if (frame < 0) frame = 0;
+    if (frame >= graphics.length) frame = graphics.length - 1;
+
+    var g:FlxGraphic = graphics[frame];
+    if (g == null || g.imageFrame == null || g.imageFrame.frame == null) return;
+
+    element.frame = g.imageFrame.frame;
   }
 
   function cacheAllFrames(timeline:Timeline):Void

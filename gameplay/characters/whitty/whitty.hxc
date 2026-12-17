@@ -5,7 +5,7 @@ import funkin.play.character.CharacterType;
 import funkin.audio.FunkinSound;
 import funkin.FunkinMemory;
 
-import StringTools;
+using StringTools;
 
 class WhittyCharacter extends MultiAnimateAtlasCharacter
 {
@@ -68,7 +68,7 @@ class WhittyCharacter extends MultiAnimateAtlasCharacter
 
   public override function playAnimation(name:String, restart:Bool = false, ignoreOther:Bool = false, reversed:Bool = false):Void
   {
-    if (StringTools.endsWith(name, "miss")) FunkinSound.playOnce(Paths.soundRandom('whitty/Badnoise', 1, 3), 1);
+    if (name.endsWith("miss")) FunkinSound.playSoundOnce(funkin.assets.Paths.soundRandom('gameplay/characters/whitty/sounds/Badnoise', 1, 3));
     super.playAnimation(name, restart, ignoreOther, reversed);
   }
 }

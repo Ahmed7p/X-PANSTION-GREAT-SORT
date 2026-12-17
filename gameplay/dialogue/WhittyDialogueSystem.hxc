@@ -129,7 +129,7 @@ class WhittyConvoSystem extends FlxTypedSpriteGroup
 
   var shakePlayer:IntervalShake = new IntervalShake();
 
-	function new(assetPath:String, ?opponentSpeaker:Null<FunkinSprite>, ?usePlayerBubble:Bool = false, ?playerSpeaker:Null<FunkinSprite>)
+	public function new(assetPath:String, ?opponentSpeaker:Null<FunkinSprite>, ?usePlayerBubble:Bool = false, ?playerSpeaker:Null<FunkinSprite>)
 	{
 		super();
     var dialogueFilePath:String = Paths.json('gameplay/dialogue/whitty-conversations/${assetPath}').toString();
@@ -167,7 +167,7 @@ class WhittyConvoSystem extends FlxTypedSpriteGroup
     }
 
     var promptType:String = #if mobile 'tapButton' #else 'enterButton' #end;
-    enterButton = new FunkinSprite(0, 0).loadSparrow('whitty/$promptType');
+    enterButton = new FunkinSprite(0, 0).loadSparrow('gameplay/dialogue/whitty-conversations/$promptType');
     enterButton.animation.addByPrefix('pressEnter', 'pressEnter', 24, false);
     enterButton.animation.addByPrefix('EnterPressed', 'EnterPressed', 24, false);
     enterButton.animation.play('pressEnter');
@@ -187,7 +187,7 @@ class WhittyConvoSystem extends FlxTypedSpriteGroup
     var zIndex:Float = bubbleData?.zIndex ?? currentStage.getDad().zIndex + 1;
     var position:Array<Float> = bubbleData?.position ?? [0, 0];
     var textBoxType:String = 'TextBoxes${bubbleData?.type ?? ''}';
-		var bubble:FunkinSprite = FunkinSprite.createSparrow(position[0], position[1], 'whitty/$textBoxType');
+		var bubble:FunkinSprite = FunkinSprite.createSparrow(position[0], position[1], 'gameplay/dialogue/whitty-conversations/$textBoxType');
     if (textBoxType == 'TextBoxes')
     {
       for (anim in ['Open', 'Close', 'Bubble'])
@@ -216,7 +216,7 @@ class WhittyConvoSystem extends FlxTypedSpriteGroup
     var offsets:Array<Float> = textData?.offsets ?? [440, 240];
     var fieldWidth:Float = textData?.textWidth ?? 550;
     var size:Float = textData?.size ?? 25;
-    textDisplay = new FunkinTypeText(bubble.x + offsets[0], bubble.y + offsets[1], fieldWidth, "", size);
+    var textDisplay = new FunkinTypeText(bubble.x + offsets[0], bubble.y + offsets[1], fieldWidth, "", size);
     currentStage.add(textDisplay);
     textDisplay.setFormat('PhantomMuff 1.5', size, FlxColor.fromString('#00000000'));
     textDisplay.alignment = "center";
@@ -227,7 +227,7 @@ class WhittyConvoSystem extends FlxTypedSpriteGroup
       var soundPath = Paths.sound('gameplay/dialogue/whitty-conversations/textSound/$sound/$sound-$i');
       if (soundPath.exists())
       {
-        textDisplay.sounds.push(FunkinSound.loadSound(soundPath));
+        textDisplay.sounds.push(FunkinSound.loadSound(soundPath, {autoDestroy: false}));
       }
     }
     textDisplay.zIndex = bubble.zIndex + 1;
@@ -375,10 +375,10 @@ class WhittyConvoSystem extends FlxTypedSpriteGroup
       opponentText.sounds = [];
       for (i in 1...(data.textData?.maxSounds ?? 7))
       {
-         var soundPath = Paths.sound('gameplay/dialogue/whitty-conversations/textSound/$sound/$sound-$i');
-      if (soundPath.exists())
+        var soundPath = Paths.sound('gameplay/dialogue/whitty-conversations/textSound/$sound/$sound-$i');
+        if (soundPath.exists())
         {
-          opponentText.sounds.push(FunkinSound.load(Paths.sound('textSound/$sound/$sound-$i'), 1));
+          opponentText.sounds.push(FunkinSound.loadSound(soundPath, {autoDestroy: false}));
         }
       }
     }
@@ -442,7 +442,7 @@ class WhittyConvoSystem extends FlxTypedSpriteGroup
         var soundPath = Paths.sound('gameplay/dialogue/whitty-conversations/textSound/$sound/$sound-$i');
         if (soundPath.exists())
         {
-          playerText.sounds.push(FunkinSound.loadSound(soundPath));
+          playerText.sounds.push(FunkinSound.loadSound(soundPath, {autoDestroy: false}));
         }
       }
     }  
@@ -504,14 +504,14 @@ class WhittyConvoSystem extends FlxTypedSpriteGroup
     }
   }
 
-  public function playMusic(path:AssetPath, ?library:String, volume:Float = 1, fadeLength:Float = 0):Void
+  public function playMusic(path:AssetPath, volume:Float = 1, fadeLength:Float = 0):Void
   {
+    if (!(path is funkin.assets.AssetPath)) path = Paths.sound(path);
     music = FunkinSound.loadSound(path, {volume: 0, looped: true});
     music.play();
     if (fadeLength == 0) music.volume = volume;
     else music.fadeIn(fadeLength, 0, volume);
-
-    var songMusicData:Null<SongMusicData> = SongRegistry.instance.parseMusicData(path, library, 1, true);
+    var songMusicData:Null<SongMusicData> = SongRegistry.instance.parseMusicMetadata(Paths.music(path.toString()));
     if (songMusicData != null) conductor.mapTimeChanges(songMusicData.timeChanges);
     conductor.onBeatHit.add(onCutsceneBeatHit);
   }
@@ -574,7 +574,7 @@ class WhittyConvoSystem extends FlxTypedSpriteGroup
 
     if (dialogueAvailable)
     {
-      if (PlayState.instance.controls.CUTSCENE_ADVANCE #if FEATURE_TOUCH_CONTROLS || (TouchUtil.justPressed && !isMobilePauseButtonPressed) #end)
+      if (PlayState.instance.controls.CUTSCENE_NEXT #if FEATURE_TOUCH_CONTROLS || (TouchUtil.justPressed && !isMobilePauseButtonPressed) #end)
       {
         if (canContinue)
         {

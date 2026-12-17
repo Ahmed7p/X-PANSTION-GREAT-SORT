@@ -52,56 +52,56 @@
     {
       "name": "WhittyLoFightIntro",
       "prefix": "WhittyLoFightIntro",
-      "assetPath": "gameplaycharacters/whitty/cutscene/WhittyLoFightIntro",
+      "assetPath": "gameplay/characters/whitty/cutscene/WhittyLoFightIntro",
       "offsets": [495, 110]
     },
     {
       "name": "WhittyTalk-back",
       "prefix": "WhittyBackTalk",
-      "assetPath": "gameplaycharacters/whitty/cutscene/WhittyLoFightIntro",
+      "assetPath": "gameplay/characters/whitty/cutscene/WhittyLoFightIntro",
       "offsets": [495, 110]
     },
     {
       "name": "WhittyTurnAround",
       "prefix": "WhittyTurnAround",
-      "assetPath": "gameplaycharacters/whitty/cutscene/WhittyLoFightIntro",
+      "assetPath": "gameplay/characters/whitty/cutscene/WhittyLoFightIntro",
       "offsets": [495, 110]
     },
     {
       "name": "WhittyTalk",
       "prefix": "WhittyTalk",
-      "assetPath": "gameplaycharacters/whitty/cutscene/WhittyLoFightIntro",
+      "assetPath": "gameplay/characters/whitty/cutscene/WhittyLoFightIntro",
       "offsets": [495, 110]
     },
     {
       "name": "WhittyTalk-pissed",
       "prefix": "WhittyPissedTalk",
-      "assetPath": "gameplaycharacters/whitty/cutscene/WhittyLoFightIntro",
+      "assetPath": "gameplay/characters/whitty/cutscene/WhittyLoFightIntro",
       "offsets": [495, 110]
     },
     {
       "name": "WhittyPissedStand",
       "prefix": "WhittyPissedTalk",
-      "assetPath": "gameplaycharacters/whitty/cutscene/WhittyLoFightIntro",
+      "assetPath": "gameplay/characters/whitty/cutscene/WhittyLoFightIntro",
       "offsets": [495, 110],
       "frameIndices": [5]
     },
     {
       "name": "WhittyFuckYou",
       "prefix": "WhittyFuckYou",
-      "assetPath": "gameplaycharacters/whitty/cutscene/WhittyLoFightIntro",
+      "assetPath": "gameplay/characters/whitty/cutscene/WhittyLoFightIntro",
       "offsets": [495, 110]
     },
     {
       "name": "WhittyTalk-finger",
       "prefix": "WhittyFingerTalk",
-      "assetPath": "gameplaycharacters/whitty/cutscene/WhittyLoFightIntro",
+      "assetPath": "gameplay/characters/whitty/cutscene/WhittyLoFightIntro",
       "offsets": [495, 110]
     },
     {
       "name": "WhittyFingerAway",
       "prefix": "WhittyFingerAway",
-      "assetPath": "gameplaycharacters/whitty/cutscene/WhittyLoFightIntro",
+      "assetPath": "gameplay/characters/whitty/cutscene/WhittyLoFightIntro",
       "offsets": [495, 110]
     },
     {
@@ -233,13 +233,13 @@
       "name": "singUP-xplode",
       "prefix": "WhittyXplodeUp",
       "offsets": [76, -49],
-      "assetPath": "gmaeplay/characters/whitty/cutscene/WhittyOverheadScream"
+      "assetPath": "gameplay/characters/whitty/cutscene/WhittyOverheadScream"
     },
     {
       "name": "singUP-xplode-hold",
       "prefix": "WhittyXplodeLoopUp",
       "offsets": [76, -49],
-      "assetPath": "gmaeplay/characters/whitty/cutscene/WhittyOverheadScream",
+      "assetPath": "gameplay/characters/whitty/cutscene/WhittyOverheadScream",
       "looped": true
     },
     {

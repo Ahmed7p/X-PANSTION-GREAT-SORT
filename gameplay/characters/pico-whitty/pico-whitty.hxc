@@ -102,8 +102,8 @@ class PicoWhittyCharacter extends PicoPlayerBaseCharacter
    * Initialize the haymaker game over static sound
    */
   override function createHaymakerAssets():Void {
-    haymakerLoop = FunkinSound.load(Paths.sound('gameplay/gameover/whittyHaymaker/fried'), 1.0, true);
-    haymakerRetry = FunkinSound.load(Paths.sound('gameplay/gameover/whittyHaymaker/friedretry'), 1.0);
+    haymakerLoop = FunkinSound.loadSound(Paths.sound('gameplay/characters/pico-whitty/sounds/gameover/whittyHaymaker/fried'), {looped: true});
+    haymakerRetry = FunkinSound.loadSound(Paths.sound('gameplay/characters/pico-whitty/sounds/gameover/whittyHaymaker/friedretry'));
 
     if (whiteFlash != null && !whiteFlash.alive) {
       whiteFlash.revive();

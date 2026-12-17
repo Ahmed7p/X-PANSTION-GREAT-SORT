@@ -14,7 +14,7 @@ class WhittyAlleyBallisticStage extends Stage
   {
     super.buildStage();
 
-    thefunnyeffect = getNamedProp('thefunnyeffect');
+    var thefunnyeffect = getNamedProp('thefunnyeffect');
     thefunnyeffect.cameras = [PlayState.instance.camHUD];
     thefunnyeffect.setGraphicSize(FlxG.width, FlxG.height);
     thefunnyeffect.updateHitbox();

@@ -21,7 +21,6 @@ import flixel.math.FlxMath;
 import funkin.mobile.input.ControlsHandler;
 import haxe.Json;
 import funkin.data.freeplay.player.PlayerRegistry;
-import funkin.util.assets.DataAssets;
 import haxe.ds.StringMap;
 import funkin.save.Save;
 import funkin.input.Control;
@@ -30,15 +29,47 @@ import funkin.input.FunkinAction;
 import funkin.util.InputUtil;
 import Reflect;
 import funkin.modding.ModStore;
+import funkin.assets.Paths;
 import funkin.util.SortUtil;
 import openfl.filters.DropShadowFilter;
+import polymod.patch.PatchState;
+import funkin.ui.transition.Transition;
+import funkin.ui.transition.TransitionType;
+import funkin.ui.transition.FadeType;
+
+using StringTools;
 
 /**
  * SCROLL TO THE BOTTOM OF THE FILE TO SEE TYPEDEFS
  */
+ @:allow(BonusWeekSelectLevelPatch)
 class BonusWeekStoryMode extends Module
 {
-  private var playerData:StringMap<WhittyPlayer> = new StringMap();
+  public static var instance:BonusWeekStoryMode = null;
+
+  static function listDataFilesInPath(path:String):Array<String>
+  {
+    var suffix = ".json";
+    var textAssets = Assets.list("TEXT");
+
+    var queryPath = 'assets/$path';
+
+    var results:Array<String> = [];
+    for (textPath in textAssets)
+    {
+      if (textPath.startsWith(queryPath) && textPath.endsWith(suffix))
+      {
+        var pathNoSuffix = textPath.substring(0, textPath.length - suffix.length);
+        var pathNoPrefix = pathNoSuffix.substring(queryPath.length);
+
+        if (!results.contains(pathNoPrefix)) results.push(pathNoPrefix);
+      }
+    }
+
+    return results;
+  }
+
+  private var playerData:StringMap<WhittyPlayer> = new StringMap<WhittyPlayer>();
 
   private var players:Array<String> = [];
 
@@ -46,14 +77,16 @@ class BonusWeekStoryMode extends Module
   {
     super('BonusWeekStoryMode', 9999, {state: StoryMenuState});
 
-    var dataList:Array<String> = DataAssets.listDataFilesInPath('ui/storymenu/whittyplayers/');
+    var dataList:Array<String> = listDataFilesInPath('ui/story-mode/whittyplayers/');
     dataList.sort((a, b) -> return SortUtil.defaultsThenAlphabetically(['bf', 'pico'], a, b));
     for (index => player in dataList)
     {
-      var data:WhittyPlayer = Json.parse(Assets.getText(Paths.json('ui/storymenu/whittyplayers/$player')));
+      var data:WhittyPlayer = Json.parse(Assets.getText(Paths.json('ui/story-mode/whittyplayers/$player')));
       playerData.set(index, {id: player, data: data});
       players.push(player);
     }
+
+    instance = this.superClass;
   }
 
   // Thank you Comedy Lost may your Comedy be Lost upon us
@@ -102,7 +135,7 @@ class BonusWeekStoryMode extends Module
     NAMETAG_X = FlxG.state.rightDifficultyArrow.x - 30 - 381;
     NAMETAG_Y = FlxG.state.leftDifficultyArrow.y + 100 - 42;
 
-    leftChar = FunkinSprite.createSparrow(0, 0, 'storymenu/storyModeCharacterSwitch'); // we will never forget stormenu
+    leftChar = FunkinSprite.createSparrow(0, 0, 'ui/story-mode/storyModeCharacterSwitch'); // we will never forget stormenu
     leftChar.animation.addByPrefix("idle", "LeftIdle", 24, true);
     leftChar.animation.addByPrefix("select", "LeftToggle", 24, false);
     leftChar.x = state.leftDifficultyArrow.x;
@@ -245,7 +278,7 @@ class BonusWeekStoryMode extends Module
   override function onUpdate(event:UpdateScriptEvent):Void
   {
     handleKeyPresses();
-    idThing = FlxG.state.currentLevelId;
+    var idThing = FlxG.state.currentLevelId;
 
     if (controlText != null)
     {
@@ -334,29 +367,6 @@ class BonusWeekStoryMode extends Module
           FlxG.state.highScore = levelScore?.score ?? 0;
         }
       }
-
-      if (FlxG.state.controls.ACCEPT_P)
-      {
-        if (curSelected != 0) selectLevel();
-      }
-
-      #if FEATURE_TOUCH_CONTROLS
-      if (!selectedLevel
-        && TouchUtil.justReleased
-        && !TouchUtil.overlaps(FlxG.state.leftDifficultyArrow)
-        && !SwipeUtil.justSwipedAny)
-      {
-        for (i in 0...FlxG.state.levelTitles.members.length)
-        {
-          final item = FlxG.state.levelTitles.members[i];
-          final selectedItem = FlxG.state.levelTitles.members[FlxG.state.levelList.indexOf(FlxG.state.currentLevelId)];
-
-          if (!TouchUtil.pressAction(item, null, false)) continue;
-
-          if (item == selectedItem && curSelected != 0) selectLevel();
-        }
-      }
-      #end
     }
   }
 
@@ -366,13 +376,11 @@ class BonusWeekStoryMode extends Module
 
     selectedLevel = true;
 
-    Paths.setCurrentLevel('whitty-bonus-weekend');
-
-    PlayStatePlaylist.playlistSongIds = playerData.get(curSelected).data.songs.copy();
+    PlayStatePlaylist.playlistSongIds = BonusWeekStoryMode.instance.playerData.get(curSelected).data.songs.copy();
     PlayStatePlaylist.isStoryMode = true;
     PlayStatePlaylist.campaignScore = 0;
 
-    var targetSongId:Hundrec = PlayStatePlaylist.playlistSongIds.shift();
+    var targetSongId:String = PlayStatePlaylist.playlistSongIds.shift();
 
     var targetVariation:String = (curSelectedChar == '' ? Constants.DEFAULT_VARIATION : curSelectedChar);
     var targetSong = SongRegistry.instance.fetchEntry(targetSongId, {variation: targetVariation});
@@ -441,20 +449,20 @@ class BonusWeekStoryMode extends Module
     nameTag?.alpha = 0;
     if(nameTag != null) FlxTween.cancelTweensOf(nameTag);
     if(nameTag != null) FlxTween.tween(nameTag, {y: NAMETAG_Y, alpha: nameTagAlpha}, 0.07);
-    FunkinSound.playOnce(Paths.sound('scrollMenu'), 0.4);
+    FunkinSound.playSoundOnce(Paths.sound('ui/main-menu/scroll-menu'), {volume: 0.4});
 
     var scaleThing = curPlayerData?.data?.nametag?.scale ?? [0, 0];
-    nameTag?.scale?.set(curPlayerData?.data?.nametag?.scale[0], curPlayerData?.data?.nametag?.scale[1]);
+    nameTag?.scale?.set(scaleThing[0], scaleThing[1]);
 
     for (graphic in FlxG.state.levelTitles.members)
     {
       if (graphic.level.id == 'bonusweek')
       {
-        trace(curPlayerData.data?.weekGraphic?.assetPath);
+        trace(curPlayerData?.data?.weekGraphic?.assetPath);
         graphic.title.centerOffsets();
-        graphic.title.loadGraphic(Paths.image(curPlayerData.data?.weekGraphic?.assetPath ?? 'storymenu/titles/bonusweek'));
+        graphic.title.loadGraphic(Paths.image(curPlayerData?.data?.weekGraphic?.assetPath ?? 'ui/story-mode/levels/bonusweek').toFlxGraphicAsset());
 
-        if (curPlayerData.data?.weekGraphic == null) break;
+        if (curPlayerData?.data?.weekGraphic == null) break;
         else
         {
           var offsets = curPlayerData.data.weekGraphic.offsets;
@@ -471,8 +479,6 @@ class BonusWeekStoryMode extends Module
 
     var curVariation = players[curSelected];
 
-    var registeredCar = PlayerRegistry.instance.fetchEntry(curVariation).getName();
-
     if (FlxG.state.currentLevelId == 'bonusweek')
     {
       @:privateAccess FlxG.state.updateText();
@@ -483,6 +489,112 @@ class BonusWeekStoryMode extends Module
 
     @:privateAccess FlxG.state.updateProps();
     FlxG.state.refresh();
+  }
+}
+
+@patch("funkin.ui.story.StoryMenuState", "selectLevel")
+class BonusWeekSelectLevelPatch
+{
+  public static function prefix(state:PatchState):Void
+  {
+    var storyState:StoryMenuState = cast state.instance;
+    if (storyState == null) return;
+
+    @:privateAccess
+    if (storyState.currentLevel?.id != 'bonusweek') return;
+
+    if (BonusWeekStoryMode.instance == null) return;
+
+    var curSelected:Int = BonusWeekStoryMode.instance.curSelected;
+
+    if (curSelected == 0) return;
+
+    state.skip = true;
+
+    @:privateAccess
+    if (!(storyState.currentLevel?.isUnlocked() ?? false))
+    {
+      FunkinSound.playSoundOnce(Paths.sound('ui/main-menu/cancel-menu'));
+      return;
+    }
+
+    @:privateAccess
+    if (storyState.selectedLevel) return;
+
+    @:privateAccess
+    storyState.selectedLevel = true;
+
+    FunkinSound.playSoundOnce(Paths.sound('ui/main-menu/confirm-menu'));
+
+    @:privateAccess
+    if (storyState.currentLevelTitle != null)
+    {
+      storyState.currentLevelTitle.isFlashing = true;
+    }
+
+    @:privateAccess
+    for (prop in storyState.levelProps.members)
+    {
+      prop.playConfirm();
+    }
+
+    var players:Array<String> = BonusWeekStoryMode.instance.players ?? ['bf', 'pico'];
+    var selectedId:String = players[curSelected] ?? 'bf';
+    var defaultVar:String = funkin.util.Constants.DEFAULT_VARIATION;
+    var targetVariation:String = (selectedId != 'bf') ? selectedId : defaultVar;
+
+    @:privateAccess
+    PlayStatePlaylist.playlistSongIds = BonusWeekStoryMode.instance.playerData.get(curSelected).data.songs.copy();
+    PlayStatePlaylist.isStoryMode = true;
+    PlayStatePlaylist.campaignScore = 0;
+
+    var targetSongId:String = PlayStatePlaylist.playlistSongIds.shift() ?? funkin.util.Constants.DEFAULT_SONG;
+    var targetSong:Null<funkin.play.song.Song> = SongRegistry.instance.fetchEntry(targetSongId, {
+      variation: targetVariation
+    });
+
+    if (targetSong == null)
+    {
+      FlxG.log.warn('WARN: could not find song with id (${targetSongId})');
+      @:privateAccess
+      storyState.selectedLevel = false;
+      return;
+    }
+
+    var suffix:String = (targetVariation != defaultVar) ? targetVariation.toLowerCase() : '';
+    @:privateAccess
+    PlayStatePlaylist.campaignId = 'bonusweek' + suffix;
+    @:privateAccess
+    PlayStatePlaylist.campaignTitle = storyState.currentLevel?.getTitle() ?? 'Unknown';
+    @:privateAccess
+    PlayStatePlaylist.campaignDifficulty = storyState.currentDifficultyId ?? funkin.util.Constants.DEFAULT_DIFFICULTY;
+
+    Highscore.talliesLevel = new Tallies();
+
+    new FlxTimer().start(1, (_:FlxTimer) ->
+    {
+      #if FEATURE_TOUCH_CONTROLS
+      @:privateAccess
+      if (storyState.backButton != null)
+      {
+        FlxTween.tween(storyState.backButton, {alpha: 0}, 0.2, {ease: FlxEase.quadOut});
+      }
+      #end
+
+      FlxTransitionableState.skipNextTransIn = false;
+      FlxTransitionableState.skipNextTransOut = false;
+
+      FlxG.camera.fade(FlxColor.BLACK, 0.2, false, () ->
+      {
+        Transition.openPlayState({
+          targetSong: targetSong,
+          targetDifficulty: PlayStatePlaylist.campaignDifficulty,
+          targetVariation: targetVariation
+        }, {
+          transition: LoadingScreen(None, Fade("South"))
+        }, false);
+      });
+    });
   }
 }
 

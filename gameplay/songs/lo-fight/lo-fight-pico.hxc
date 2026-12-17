@@ -70,6 +70,7 @@ class LoFightPicoMixSong extends Song
   // cutscene objects
   var whittyCutSound:FunkinSound;
   var allLikeThatTwo:FunkinSound;
+  var whittyCutSequence:Sequence;
   var whittyCutSequenceData:Array<SequenceData>;
   var flashAlley:FunkinSprite;
   var extraLamp:FunkinSprite;
@@ -78,6 +79,12 @@ class LoFightPicoMixSong extends Song
   var carAlarm:FunkinSprite;
   var shadowPico:FunkinSprite;
   var bgSprite:FunkinSprite;
+  var fakeWhitty:FunkinSprite;
+  var aBullet:FunkinSprite;
+  var nenePhone:FunkinSprite;
+  var micToss:FunkinSprite;
+  var whitSub:FunkinSprite;
+  var whitDom:FunkinSprite;
 
   public override function onCountdownStart(event:CountdownScriptEvent):Void
   {
@@ -129,7 +136,6 @@ class LoFightPicoMixSong extends Song
     canSkipCutscene = false;
     hasPlayedCutscene = false;
     cutsceneFinished = false;
-    whittyCutsceneStage = 0;
     // This is a custom variable so I can change it when debugging.
     isStoryMode = PlayStatePlaylist.isStoryMode;
   }
@@ -144,7 +150,7 @@ class LoFightPicoMixSong extends Song
       isMobilePauseButtonPressed = TouchUtil.overlapsComplex(PlayState.instance.pauseButton) && TouchUtil.justPressed;
     }
 
-    if ((PlayState.instance.controls.CUTSCENE_ADVANCE || isMobilePauseButtonPressed) && !cutsceneSkipped)
+    if ((PlayState.instance.controls.CUTSCENE_NEXT || isMobilePauseButtonPressed) && !cutsceneSkipped)
     {
       if (!canSkipCutscene)
       {
@@ -164,12 +170,14 @@ class LoFightPicoMixSong extends Song
         }
       }
     }
-    if ((PlayState.instance.controls.CUTSCENE_ADVANCE || isMobilePauseButtonPressed) && !cutsceneSkipped && canSkipCutscene)
+    if ((PlayState.instance.controls.CUTSCENE_NEXT || isMobilePauseButtonPressed) && !cutsceneSkipped && canSkipCutscene)
     {
       skipCutscene();
       trace('skipped');
     }
   }
+
+  var conversation:WhittyConvoSystem;
 
   function setupConversation()
   {
@@ -264,7 +272,7 @@ class LoFightPicoMixSong extends Song
     whitDom.alpha = 0.001;
     whitDom.zIndex = 1002;
 
-    skipText = new FlxText(936, 618, 0, 'Skip [ ' + PlayState.instance.controls.getDialogueNameFromToken("CUTSCENE_ADVANCE", true) + ' ]', 20);
+    skipText = new FlxText(936, 618, 0, 'Skip [ ' + PlayState.instance.controls.getDialogueNameFromToken("CUTSCENE_NEXT", true) + ' ]', 20);
     skipText.setFormat(Paths.font('ui/fonts/vcr'), 40, 0xFFFFFFFF, "right", FlxTextBorderStyle.OUTLINE, 0xFF000000);
     skipText.scrollFactor.set();
     skipText.borderSize = 2;
