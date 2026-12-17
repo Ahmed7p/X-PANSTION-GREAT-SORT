@@ -28,6 +28,41 @@ using StringTools;
 
 class BallisticSong extends Song
 {
+  public static function queryAssets(type:AssetType, entryId:String, ?params:SongEntryParams):Array<AssetPath>
+  {
+    var results:Array<AssetPath> = Song.queryAssets(type, entryId, params);
+
+    switch (type)
+    {
+      case 'SOUND':
+        results.push(Paths.sound('gameplay/songs/ballistic/sounds/bombTicks'));
+        results.push(Paths.sound('gameplay/songs/ballistic/sounds/whittyBlowsUp'));
+        results.push(Paths.sound('gameplay/songs/ballistic/cutscene/music/ballistic-ringtone'));
+        results.push(Paths.sound('gameplay/songs/ballistic/cutscene/pohBrap'));
+
+      case 'JSON':
+        results = results.concat(Paths.animateAtlas('gameplay/characters/bf-whitty/bfBallisticSmoke').json());
+        results = results.concat(Paths.animateAtlas('gameplay/characters/gf-standing/gfBallisticSmoke').json());
+        results = results.concat(Paths.animateAtlas('gameplay/songs/overhead/xplodeTimer/bombGraphic').json());
+
+      case 'IMAGE':
+        results = results.concat(Paths.animateAtlas('gameplay/characters/bf-whitty/bfBallisticSmoke').image());
+        results = results.concat(Paths.animateAtlas('gameplay/characters/gf-standing/gfBallisticSmoke').image());
+        results = results.concat(Paths.animateAtlas('gameplay/songs/overhead/xplodeTimer/bombGraphic').image());
+
+        results.push(Paths.image('gameplay/songs/overhead/xplodeTimer/fuse'));
+        results.push(Paths.image('gameplay/songs/overhead/xplodeTimer/fuseBurn'));
+
+      case 'XML':
+        results.push(Paths.xml('gameplay/songs/overhead/xplodeTimer/fuseBurn'));
+
+      default:
+        // nothing
+    }
+
+    return results;
+  }
+
   function new()
   {
     super('ballistic');

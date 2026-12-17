@@ -23,6 +23,29 @@ using StringTools;
 
 class LoFightSong extends Song
 {
+  public static function queryAssets(type:AssetType, entryId:String, ?params:SongEntryParams):Array<AssetPath>
+  {
+    var results:Array<AssetPath> = Song.queryAssets(type, entryId, params);
+
+    switch (type)
+    {
+      case 'SOUND':
+        results.push(Paths.sound('gameplay/songs/lo-fight/cutscene/skeepdoop'));
+        results.push(Paths.sound('gameplay/songs/lo-fight/cutscene/music/lo-fight-ringtone'));
+        results.push(Paths.sound('gameplay/songs/lo-fight/cutscene/bipboopbeep'));
+        results.push(Paths.sound('gameplay/songs/lo-fight/cutscene/beepobapskeboop'));
+        results.push(Paths.sound('gameplay/songs/lo-fight/cutscene/music/city'));
+        results.push(Paths.sound('gameplay/songs/lo-fight/cutscene/rip'));
+        results.push(Paths.sound('gameplay/songs/lo-fight/cutscene/fire'));
+        results.push(Paths.sound('gameplay/songs/lo-fight/cutscene/beepboop'));
+
+      default:
+        // nothing
+    }
+
+    return results;
+  }
+  
   function new()
   {
     super('lo-fight');

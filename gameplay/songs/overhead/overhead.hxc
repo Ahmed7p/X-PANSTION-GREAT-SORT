@@ -24,6 +24,40 @@ using StringTools;
 
 class OverheadSong extends Song
 {
+  public static function queryAssets(type:AssetType, entryId:String, ?params:SongEntryParams):Array<AssetPath>
+  {
+    var results:Array<AssetPath> = Song.queryAssets(type, entryId, params);
+
+    switch (type)
+    {
+      case 'SOUND':
+        results.push(Paths.sound('gameplay/songs/overhead/cutscene/brepbappityboop'));
+        results.push(Paths.sound('gameplay/songs/overhead/cutscene/bipbepskoodeboop'));
+        results.push(Paths.sound('gameplay/songs/overhead/cutscene/bepoobeeskoop'));
+        results.push(Paths.sound('gameplay/songs/overhead/cutscene/music/overhead-ringtone'));
+        results.push(Paths.sound('gameplay/songs/overhead/cutscene/ending/windLmao'));
+        results.push(Paths.sound('gameplay/songs/overhead/cutscene/ending/micBreak'));
+        results.push(Paths.sound('gameplay/songs/overhead/cutscene/ending/slammin'));
+        results.push(Paths.sound('gameplay/songs/overhead/cutscene/ending/micThrow'));
+        results.push(Paths.sound('gameplay/songs/overhead/cutscene/ending/rumb'));
+        results.push(Paths.sound('gameplay/songs/overhead/cutscene/ending/souljaboyCrank'));
+        results.push(Paths.sound('gameplay/songs/overhead/cutscene/ending/ouchMyToe'));
+
+      case 'IMAGE':
+        results.push(Paths.image('gameplay/stages/whittyAlley/whittyCrack'));
+        results.push(Paths.image('gameplay/stages/whittyAlleyBallistic/thefunnyeffect'));
+
+      case 'XML':
+        results.push(Paths.xml('gameplay/stages/whittyAlley/whittyCrack'));
+        results.push(Paths.xml('gameplay/stages/whittyAlleyBallistic/thefunnyeffect'));
+
+      default:
+        // nothing
+    }
+
+    return results;
+  }
+  
   function new()
   {
     super('overhead');

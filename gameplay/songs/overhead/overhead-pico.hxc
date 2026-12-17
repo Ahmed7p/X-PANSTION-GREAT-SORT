@@ -44,6 +44,115 @@ import funkin.assets.Paths;
 
 class OverheadPicoMixSong extends Song
 {
+  public static function queryAssets(type:AssetType, entryId:String, ?params:SongEntryParams):Array<AssetPath>
+  {
+    var results:Array<AssetPath> = Song.queryAssets(type, entryId, params);
+
+    switch (type)
+    {
+      case 'SOUND':
+        results.push(Paths.sound('gameplay/songs/overhead/sounds/whittyTweak'));
+        results.push(Paths.sound('gameplay/songs/overhead/sounds/picoGunFire'));
+        results.push(Paths.sound('gameplay/songs/overhead/sounds/whittyStabbed'));
+        results.push(Paths.sound('gameplay/songs/overhead/cutscene/pico/picoClipFall'));
+        results.push(Paths.sound('gameplay/songs/overhead/cutscene/pico/whittyShakeOff'));
+        results.push(Paths.sound('gameplay/songs/overhead/cutscene/pico/picoClipReload'));
+        results.push(Paths.sound('gameplay/songs/overhead/cutscene/pico/whittyPiss'));
+        results.push(Paths.sound('gameplay/songs/overhead/cutscene/pico/whittyHuh'));
+        results.push(Paths.sound('gameplay/songs/overhead/cutscene/pico/whittyCalm'));
+        results.push(Paths.sound('gameplay/songs/overhead/cutscene/pico/YOUSTINK'));
+        results.push(Paths.sound('gameplay/songs/overhead/cutscene/music/talkingSmackTension'));
+        results.push(Paths.sound('gameplay/songs/overhead/cutscene/music/tensionAlt'));
+        results.push(Paths.sound('gameplay/songs/overhead/cutscene/music/nawww'));
+        results.push(Paths.sound('gameplay/songs/overhead/cutscene/music/overheadPicoEnding'));
+        results.push(Paths.sound('gameplay/songs/overhead/cutscene/music/siren'));
+        results.push(Paths.sound('gameplay/songs/ballistic/cutscene/pico/picoStand'));
+        results.push(Paths.sound('gameplay/songs/ballistic/cutscene/pico/picoRemorse'));
+        results.push(Paths.sound('gameplay/songs/ballistic/cutscene/pico/picoShuffle'));
+        results.push(Paths.sound('gameplay/songs/ballistic/cutscene/pico/picoBallisticSounds'));
+        results.push(Paths.sound('gameplay/songs/ballistic/cutscene/pico/picoGasp'));
+
+        for (i in 1...7)
+        {
+          results.push(Paths.sound('gameplay/dialogue/whitty-conversations/textSound/whittyBallistic/whittyBallistic-$i'));
+        }
+
+      case 'JSON':
+        results = results.concat(Paths.animateAtlas('gameplay/characters/pico-whitty/PicoFourthWall').json());
+        results = results.concat(Paths.animateAtlas('gameplay/characters/pico-whitty/PicoGunfight').json());
+        results = results.concat(Paths.animateAtlas('gameplay/stages/whittyAlleyErect/rageMeter/rageHearts').json());
+        results = results.concat(Paths.animateAtlas('gameplay/characters/whitty/cutscene/whittyOverheadPicoCutscene').json());
+        results = results.concat(Paths.animateAtlas('gameplay/characters/pico-whitty/cutscene/picoOverheadEnding').json());
+        results = results.concat(Paths.animateAtlas('gameplay/characters/whitty/cutscene/whittyPicoOverheadEnding').json());
+        results = results.concat(Paths.animateAtlas('gameplay/characters/nene-standing/cutscene/neneOverheadEnding').json());
+        results = results.concat(Paths.animateAtlas('gameplay/stages/whittyAlleyErect/carLightTween').json());
+        results = results.concat(Paths.animateAtlas('gameplay/stages/whittyAlleyErect/bulletOverhead').json());
+        results = results.concat(Paths.animateAtlas('gameplay/characters/whitty-ballistic/cutscene/whittyBallisticPicoIntro').json());
+        results = results.concat(Paths.animateAtlas('gameplay/songs/overhead/cutscene/darnellSpeakerIntro').json());
+        results = results.concat(Paths.animateAtlas('gameplay/songs/overhead/xplodeTimer/bombGraphic').json());
+
+      case 'IMAGE':
+        results = results.concat(Paths.animateAtlas('gameplay/characters/pico-whitty/PicoFourthWall').image());
+        results = results.concat(Paths.animateAtlas('gameplay/characters/pico-whitty/PicoGunfight').image());
+        results = results.concat(Paths.animateAtlas('gameplay/stages/whittyAlleyErect/rageMeter/rageHearts').image());
+        results = results.concat(Paths.animateAtlas('gameplay/characters/whitty/cutscene/whittyOverheadPicoCutscene').image());
+        results = results.concat(Paths.animateAtlas('gameplay/characters/pico-whitty/cutscene/picoOverheadEnding').image());
+        results = results.concat(Paths.animateAtlas('gameplay/characters/whitty/cutscene/whittyPicoOverheadEnding').image());
+        results = results.concat(Paths.animateAtlas('gameplay/characters/nene-standing/cutscene/neneOverheadEnding').image());
+        results = results.concat(Paths.animateAtlas('gameplay/stages/whittyAlleyErect/carLightTween').image());
+        results = results.concat(Paths.animateAtlas('gameplay/stages/whittyAlleyErect/bulletOverhead').image());
+        results = results.concat(Paths.animateAtlas('gameplay/characters/whitty-ballistic/cutscene/whittyBallisticPicoIntro').image());
+        results = results.concat(Paths.animateAtlas('gameplay/songs/overhead/cutscene/darnellSpeakerIntro').image());
+        results = results.concat(Paths.animateAtlas('gameplay/songs/overhead/xplodeTimer/bombGraphic').image());
+
+        results.push(Paths.image('gameplay/stages/whittyAlleyErect/diagonalStage'));
+        results.push(Paths.image('gameplay/stages/whittyAlleyBallistic/thefunnyeffect'));
+        results.push(Paths.image('gameplay/stages/whittyAlleyErect/rageMeter/rageMeter'));
+        results.push(Paths.image('gameplay/stages/whittyAlleyErect/rageMeter/redStuff'));
+        results.push(Paths.image('gameplay/stages/whittyAlleyErect/twoTrucksHavingSex'));
+        results.push(Paths.image('gameplay/stages/whittyAlleyErect/darkness'));
+        results.push(Paths.image('gameplay/stages/whittyAlleyErect/waterScreenSplash'));
+        results.push(Paths.image('gameplay/stages/whittyAlleyErect/wallKnife'));
+        results.push(Paths.image('gameplay/stages/whittyAlleyErect/doomsday'));
+        results.push(Paths.image('gameplay/stages/whittyAlleyErect/flashback'));
+        results.push(Paths.image('gameplay/stages/whittyAlleyErect/endOfDemo'));
+        results.push(Paths.image('gameplay/stages/whittyAlleyErect/continued'));
+        results.push(Paths.image('gameplay/stages/whittyAlleyErect/whitRoute'));
+        results.push(Paths.image('gameplay/stages/whittyAlleyBallisticErect/skyErect'));
+        results.push(Paths.image('gameplay/stages/whittyAlleyBallisticErect/city3'));
+        results.push(Paths.image('gameplay/stages/whittyAlleyBallisticErect/city2'));
+        results.push(Paths.image('gameplay/stages/whittyAlleyBallisticErect/city1'));
+        results.push(Paths.image('gameplay/stages/whittyAlleyBallisticErect/city3windows'));
+        results.push(Paths.image('gameplay/stages/whittyAlleyBallisticErect/city2windows'));
+        results.push(Paths.image('gameplay/stages/whittyAlleyBallisticErect/city1windows'));
+        results.push(Paths.image('gameplay/stages/whittyAlleyBallisticErect/bridgeErect'));
+        results.push(Paths.image('gameplay/stages/whittyAlleyBallisticErect/lampLight'));
+        results.push(Paths.image('gameplay/stages/whittyAlleyBallisticErect/floorLight'));
+        results.push(Paths.image('gameplay/stages/whittyAlleyBallisticErect/ballisticAlleyErect'));
+        results.push(Paths.image('gameplay/stages/whittyAlleyBallisticErect/imSoOurple'));
+        results.push(Paths.image('gameplay/stages/whittyAlleyBallisticErect/alleyRim'));
+        results.push(Paths.image('gameplay/stages/whittyAlleyBallisticErect/overlay1'));
+        results.push(Paths.image('gameplay/stages/whittyAlleyBallisticErect/overlay2'));
+        results.push(Paths.image('gameplay/stages/whittyAlleyBallisticErect/overlay3'));
+        results.push(Paths.image('gameplay/stages/whittyAlleyBallisticErect/overlay4'));
+        results.push(Paths.image('gameplay/stages/whittyAlleyBallisticErect/sketchErect'));
+        results.push(Paths.image('gameplay/songs/overhead/xplodeTimer/fuse'));
+        results.push(Paths.image('gameplay/songs/overhead/xplodeTimer/fuseBurn'));
+
+      case 'XML':
+        results.push(Paths.xml('gameplay/stages/whittyAlleyBallistic/thefunnyeffect'));
+        results.push(Paths.xml('gameplay/stages/whittyAlleyBallisticErect/ballisticAlleyErect'));
+        results.push(Paths.xml('gameplay/stages/whittyAlleyBallisticErect/sketchErect'));
+        results.push(Paths.xml('gameplay/songs/overhead/xplodeTimer/fuseBurn'));
+        results.push(Paths.xml('gameplay/stages/whittyAlleyErect/whitRoute'));
+
+      case 'VIDEO':
+        results.push(Paths.video('ui/credits/whittyDemoCredits'));
+    }
+
+    return results;
+  }
+
   var save:ModSave;
 
   function new()

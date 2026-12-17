@@ -26,6 +26,50 @@ import funkin.play.cutscene.CutsceneType;
 
 class LoFightPicoMixSong extends Song
 {
+  public static function queryAssets(type:AssetType, entryId:String, ?params:SongEntryParams):Array<AssetPath>
+  {
+    var results:Array<AssetPath> = Song.queryAssets(type, entryId, params);
+
+    switch (type)
+    {
+      case 'SOUND':
+        results.push(Paths.sound('gameplay/songs/lo-fight/cutscene/pico/picoPhoneCall'));
+        results.push(Paths.sound('gameplay/songs/lo-fight/cutscene/pico/whittyBruh'));
+        results.push(Paths.sound('gameplay/songs/lo-fight/cutscene/pico/cutsceneIntro'));
+        results.push(Paths.sound('gameplay/songs/lo-fight/cutscene/music/allLikeThat/allLikeThat'));
+        results.push(Paths.sound('gameplay/songs/lo-fight/cutscene/music/allLikeThat/allLikeThatNene'));
+
+      case 'JSON':
+        results = results.concat(Paths.animateAtlas('gameplay/characters/whitty/cutscene/whittyLoFightPicoCutscene').json());
+        results = results.concat(Paths.animateAtlas('gameplay/stages/whittyAlleyErect/bulletShoot').json());
+        results = results.concat(Paths.animateAtlas('gameplay/stages/whittyAlleyErect/nenePhone').json());
+        results = results.concat(Paths.animateAtlas('gameplay/stages/whittyAlleyErect/micToss').json());
+        results = results.concat(Paths.animateAtlas('gameplay/stages/whittyAlleyErect/carAlarm').json());
+
+      case 'IMAGE':
+        results = results.concat(Paths.animateAtlas('gameplay/characters/whitty/cutscene/whittyLoFightPicoCutscene').image());
+        results = results.concat(Paths.animateAtlas('gameplay/stages/whittyAlleyErect/bulletShoot').image());
+        results = results.concat(Paths.animateAtlas('gameplay/stages/whittyAlleyErect/nenePhone').image());
+        results = results.concat(Paths.animateAtlas('gameplay/stages/whittyAlleyErect/micToss').image());
+        results = results.concat(Paths.animateAtlas('gameplay/stages/whittyAlleyErect/carAlarm').image());
+
+        results.push(Paths.image('gameplay/stages/whittyAlleyErect/alleyShootLight'));
+        results.push(Paths.image('gameplay/stages/whittyAlleyErect/lampLight'));
+        results.push(Paths.image('gameplay/stages/whittyAlleyErect/shadowPico'));
+        results.push(Paths.image('gameplay/stages/whittyAlleyErect/darkness'));
+        results.push(Paths.image('gameplay/stages/whittyAlleyErect/subtitles'));
+        results.push(Paths.image('gameplay/stages/whittyAlleyErect/domtitles'));
+
+      case 'VIDEO':
+        results.push(Paths.video('gameplay/songs/lo-fight/cutscene/BonusweekendIntro'));
+
+      default:
+        // nothing
+    }
+
+    return results;
+  }
+
   function new()
   {
     super('lo-fight', {
