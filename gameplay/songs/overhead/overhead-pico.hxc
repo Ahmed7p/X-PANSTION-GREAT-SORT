@@ -1263,7 +1263,7 @@ class OverheadPicoMixSong extends Song
   var carLightTween:FunkinSprite;
   var bulletOverhead:FunkinSprite;
   var wallKnife:FunkinSprite;
-  var doomsday:FunkinSprite; // AVENGERS DOOMSDAY REFRENCE !!!!
+  var doomsday:FunkinSprite; // AVENGERS DOOMSDAY REFERENCE !!!!
   var flashback:FunkinSprite;
   var pissedWhitty:FunkinSprite;
   var neneDies:FunkinSprite;
