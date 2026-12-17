@@ -2401,7 +2401,7 @@ class OverheadPicoMixSong extends Song
           playerDefCamPos = PlayState.instance.currentStage.getBoyfriend().cameraFocusPoint.x - FlxG.camera.width * 0.5;
         }
 
-          fakeScoreText = new FlxBitmapText(0, 0, 'Score: 0', FlxBitmapFont.fromAngelCode(Paths.font("vcr-bmp.png"), Paths.font("vcr-bmp.fnt")));
+          fakeScoreText = new FlxBitmapText(0, 0, 'Score: 0', FlxBitmapFont.fromAngelCode(Paths.font("ui/fonts/vcr-bmp.png"), Paths.font("ui/fonts/vcr-bmp.fnt")));
           fakeScoreText.x = PlayState.instance.healthBarBG.x + PlayState.instance.healthBarBG.width - 190;
           fakeScoreText.y = PlayState.instance.healthBarBG.y + 30;
           fakeScoreText.alignment = 'right';
