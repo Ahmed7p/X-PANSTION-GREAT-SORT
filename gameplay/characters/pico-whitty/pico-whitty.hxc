@@ -10,9 +10,33 @@ import flixel.tweens.FlxTween;
 import funkin.util.HapticUtil;
 import flixel.tweens.FlxEase;
 import flixel.math.FlxPoint;
+import funkin.assets.Paths;
 
 class PicoWhittyCharacter extends PicoPlayerBaseCharacter
 {
+  public static function queryAssets(type:AssetType, charId:String):Array<AssetPath>
+  {
+    var results = PicoPlayerBaseCharacter.queryAssets(type, charId);
+
+    switch (type)
+    {
+      case "IMAGE":
+        results.push(Paths.image('gameplay/characters/nene-standing/neneStandingKnifeToss'));
+
+      case "XML":
+        results.push(Paths.xml('gameplay/characters/nene-standing/neneStandingKnifeToss'));
+
+      case "SOUND":
+        results.push(Paths.sound('gameplay/characters/pico-whitty/sounds/gameover/whittyHaymaker/fried'));
+        results.push(Paths.sound('gameplay/characters/pico-whitty/sounds/gameover/whittyHaymaker/friedretry'));
+
+      default:
+        // nothing
+    }
+
+    return results;
+  }
+
   public function new() {
     super("pico-whitty");
   }
