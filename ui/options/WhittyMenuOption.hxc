@@ -1,180 +1,233 @@
 package whitty.options;
 
 import funkin.modding.module.Module;
-import funkin.ui.options.OptionsState;
 import funkin.ui.FullScreenScaleMode;
-import funkin.ui.mainmenu.MainMenuState;
 import funkin.ui.title.TitleState;
 import funkin.ui.title.AttractState;
 import funkin.save.ModSave;
-import funkin.modding.ModStore;
 import funkin.assets.Paths;
-import funkin.Assets;
-#if FEATURE_DEBUG_MENU
-import funkin.ui.debug.DebugMenuSubState;
-#end
-#if FEATURE_CHART_EDITOR
-import funkin.ui.debug.charting.ChartEditorState;
-#end
+import funkin.assets.Assets;
+import funkin.assets.FunkinAssetCache;
+import funkin.assets.FunkinBitmapFrontend;
+import flixel.graphics.FlxGraphic;
+import openfl.display.BitmapData;
+import funkin.Assets as OpenFLAssets;
+
+typedef MenuArtReplacement =
+{
+	var target:String;
+	var replacement:String;
+}
 
 class WhittyMenuOption extends Module
 {
-  @:persistent
-  static var addedTrailerVideo(default, null):Bool = false;
+  public static var instance:WhittyMenuOption = null;
 
-  var addedTitle:Bool = false;
-  var changedIntroText:Bool = false;
+	@:persistent
+	static var addedTrailerVideo(default, null):Bool = false;
 
-  var save:ModSave;
+	final replacements:Array<MenuArtReplacement> = [
+		{target: 'ui/main-menu/menu-bg', replacement: 'ui/main-menu/menu-bg-whitty'},
+		{target: 'ui/main-menu/menu-bg-magenta', replacement: 'ui/main-menu/menu-bg-magenta-whitty'},
+		{target: 'ui/main-menu/menu-desat', replacement: 'ui/main-menu/menu-desat-whitty'}
+	];
 
-  var shouldSetMenu(get, never):Bool;
+	var addedTitle:Bool = false;
+	var changedIntroText:Bool = false;
 
-  function get_shouldSetMenu():Bool
-  {
-    return save.data.WhittyMenu == 'Always On' || (save.data.WhittyMenu == 'Whitty Selected' && save.data.rememberedStartupCharacter == "whitty");
-  }
+	var save:ModSave;
 
-  public function new()
-  {
-    super('WhittyMenuOption');
+	var shouldSetMenu(get, never):Bool;
 
-    save = new ModSave();
-    save.bind("WhittyOptions", "FunkinCrew");
+	function get_shouldSetMenu():Bool
+	{
+		return save.data.WhittyMenu == 'Always On' || (save.data.WhittyMenu == 'Whitty Selected' && save.data.rememberedStartupCharacter == "whitty");
+	}
 
-    if (!addedTrailerVideo)
-    {
-      addedTrailerVideo = true;
-      AttractState.VIDEO_PATHS.insert(0, {path: Paths.videos('ui/title/attract/bonusWeekendTrailer')});
-      AttractState.VIDEO_PATHS.insert(0, {path: Paths.videos('ui/title/attract/xpansionTrailer')});
-    }
-  }
+	public function new()
+	{
+		super('WhittyMenuOption');
 
-  override function onUpdate(event:UpdateScriptEvent):Void
-  {
-    super.onUpdate(event);
+		save = new ModSave();
+		save.bind("WhittyOptions", "FunkinCrew");
 
-    if (FlxG.state is TitleState)
-    {
-      updateTitleScreen();
-    }
-    else if (FlxG.state is MainMenuState)
-    {
-      updateMainMenu();
-    }
-    else if (FlxG.state is OptionsState)
-    {
-      updateOptionsMenu();
-    }
+		if (!addedTrailerVideo)
+		{
+			addedTrailerVideo = true;
+			AttractState.VIDEO_PATHS.insert(0, {path: Paths.videos('ui/title/attract/bonusWeekendTrailer')});
+			AttractState.VIDEO_PATHS.insert(0, {path: Paths.videos('ui/title/attract/xpansionTrailer')});
+		}
 
-    #if !mobile
-    updateDesktopExtras();
-    #end
-  }
+    instance = this.superClass;
+	}
 
-  public function onStateChangeEnd(event:StateChangeScriptEvent):Void
-  {
-    addedTitle = false;
-  }
+	override function onCreate(event:ScriptEvent):Void
+	{
+		super.onCreate(event);
+		syncArtWithSave();
+	}
 
-  function updateTitleScreen():Void
-  {
-    FlxG.mouse.visible = false;
-    if (!shouldSetMenu) return;
+	function syncArtWithSave():Void
+	{
+		try
+		{
+			if (shouldSetMenu)
+				applyWhittyArt();
+			else
+				restoreOriginalArt();
+		}
+		catch (e:Dynamic)
+		{
+			trace('[WhittyMenuOption] Error syncing art: $e');
+		}
+	}
 
-    if (!changedIntroText)
-    {
-      changedIntroText = true;
-      applyWhittyIntroText();
-    }
+	override function onUpdate(event:UpdateScriptEvent):Void
+	{
+		super.onUpdate(event);
 
-    var state = FlxG.state;
-    if (!addedTitle && state.logoBl != null && state.gfDance != null && state.titleText != null && state.skippedIntro)
-    {
-      addedTitle = true;
-      addTitleScreenObjects();
-    }
-  }
+		if (FlxG.state is TitleState)
+		{
+			updateTitleScreen();
+		}
+	}
 
-  function applyWhittyIntroText():Void
-  {
-    var fullText:String = Assets.getText(Paths.txt('ui/title/introTextWhitty'));
-    var lines:Array<String> = [for (line in fullText.split('\n')) if (line != '') line];
-    var entries:Array<Array<String>> = [for (line in lines) line.split('--')];
+	public function onStateChangeEnd(event:StateChangeScriptEvent):Void
+	{
+		addedTitle = false;
+	}
 
-    if (entries.length > 0)
-    {
-      FlxG.state.curWacky = entries[FlxG.random.int(0, entries.length - 1)];
-    }
-  }
+	function updateTitleScreen():Void
+	{
+		if (!shouldSetMenu) return;
 
-  function addTitleScreenObjects():Void
-  {
-    var cutoutOffset:Float = FullScreenScaleMode.gameCutoutSize.x / 2.5;
-    var state = FlxG.state;
+		if (!changedIntroText)
+		{
+			changedIntroText = true;
+			applyWhittyIntroText();
+		}
 
-    state.gfDance.frames = funkin.Paths.getSparrowAtlas('ui/title/whitty-dance-title');
-    state.gfDance.animation.addByPrefix('danceLeft', 'whittyDanceTitle', 24, true);
-    state.gfDance.animation.addByPrefix('danceRight', 'whittyDanceTitle', 24, true);
-    state.gfDance.shader = state.swagShader.shader;
-    state.gfDance.x = 740 + cutoutOffset;
-    state.gfDance.y = 45;
+		var state = FlxG.state;
+		if (!addedTitle && state.logoBl != null && state.gfDance != null && state.titleText != null && state.skippedIntro)
+		{
+			addedTitle = true;
+			addTitleScreenObjects();
+		}
+	}
 
-    state.logoBl.frames = funkin.Paths.getSparrowAtlas('ui/title/logo-bumpin-whitty');
-    state.logoBl.scale.set(1, 1);
-    state.logoBl.x = -100 + cutoutOffset;
-    state.logoBl.y = -10;
-    state.logoBl.animation.addByPrefix('bump', 'logo bumpin', 24, true);
-  }
+	function applyWhittyIntroText():Void
+	{
+		var fullText:String = Assets.getText(Paths.txt('ui/title/introTextWhitty'));
+		var lines:Array<String> = [for (line in fullText.split('\n')) if (line != '') line];
+		var entries:Array<Array<String>> = [for (line in lines) line.split('--')];
 
-  function updateMainMenu():Void
-  {
-    var state = FlxG.state;
-    if (state.magenta == null) return;
+		if (entries.length > 0)
+		{
+			FlxG.state.curWacky = entries[FlxG.random.int(0, entries.length - 1)];
+		}
+	}
 
-    swapGraphic(state.magenta, 'ui/main-menu/menu-bg-magenta-whitty', 'ui/main-menu/menu-bg-magenta', shouldSetMenu);
-    if (state.members[0] != null)
-    {
-      swapGraphic(state.members[0], 'ui/main-menu/menu-bg-whitty', 'ui/main-menu/menu-bg', shouldSetMenu);
-    }
-  }
+	function addTitleScreenObjects():Void
+	{
+		var cutoutOffset:Float = FullScreenScaleMode.gameCutoutSize.x / 2.5;
+		var state = FlxG.state;
 
-  function updateOptionsMenu():Void
-  {
-    var bg = FlxG.state?.members[0];
-    if (bg != null)
-    {
-      swapGraphic(bg, 'ui/main-menu/menu-bg-whitty', 'ui/main-menu/menu-bg', shouldSetMenu);
-    }
-  }
+		state.gfDance.frames = funkin.Paths.getSparrowAtlas('ui/title/whitty-dance-title');
+		state.gfDance.animation.addByPrefix('danceLeft', 'whittyDanceTitle', 24, true);
+		state.gfDance.animation.addByPrefix('danceRight', 'whittyDanceTitle', 24, true);
+		state.gfDance.shader = state.swagShader.shader;
+		state.gfDance.x = 740 + cutoutOffset;
+		state.gfDance.y = 45;
 
-  #if !mobile
-  function updateDesktopExtras():Void
-  {
-    #if FEATURE_CHART_EDITOR
-    if (FlxG.state is ChartEditorState)
-    {
-      var editor = FlxG.state;
-      if (editor.menuBG != null)
-      {
-        var useWhitty:Bool = editor.selectedVariation == 'whitty';
-        swapGraphic(editor.menuBG, 'ui/main-menu/menu-bg-desat-whitty', 'ui/main-menu/menu-bg-desat', useWhitty);
-      }
-    }
-    #end
-  }
-  #end
+		state.logoBl.frames = funkin.Paths.getSparrowAtlas('ui/title/logo-bumpin-whitty');
+		state.logoBl.scale.set(1, 1);
+		state.logoBl.x = -100 + cutoutOffset;
+		state.logoBl.y = -10;
+		state.logoBl.animation.addByPrefix('bump', 'logo bumpin', 24, true);
+	}
 
-  function swapGraphic(sprite:Dynamic, whittyAsset:String, defaultAsset:String, useWhitty:Bool):Void
-  {
-    if (sprite == null || sprite.graphic == null) return;
+	function loadSafeBitmap(path:funkin.assets.Paths.AssetPath):Null<BitmapData>
+	{
+		if (path == null || !path.exists()) return null;
 
-    var key:String = sprite.graphic.key ?? sprite.graphic.assetPath ?? '';
-    var targetAsset:String = useWhitty ? whittyAsset : defaultAsset;
-    var expectedKey:String = Paths.image(defaultAsset);
+		var pixelPath = path.withPixelData();
+		var bmp:Null<BitmapData> = null;
 
-    if (key != expectedKey)
-    {
-      sprite.loadGraphic(Paths.image(targetAsset));
-    }
-  }
+		try
+		{
+			bmp = OpenFLAssets.getBitmapData(pixelPath.toString(), false, false, true);
+		}
+		catch (_:Dynamic)
+		{
+			bmp = null;
+		}
+
+		if (bmp == null)
+		{
+			try
+			{
+				bmp = Assets.getBitmapData(pixelPath);
+			}
+			catch (_:Dynamic)
+			{
+				bmp = null;
+			}
+		}
+
+		if (bmp == null || bmp.width <= 0 || bmp.height <= 0) return null;
+		return bmp;
+	}
+
+	function applyWhittyArt():Void
+	{
+		for (entry in replacements)
+		{
+			var targetKey:String = Paths.image(entry.target, false).toString();
+			var replacementBmp:Null<BitmapData> = loadSafeBitmap(Paths.image(entry.replacement, false));
+
+			if (replacementBmp != null)
+			{
+				setCachedImage(targetKey, replacementBmp);
+			}
+		}
+	}
+
+	function restoreOriginalArt():Void
+	{
+		for (entry in replacements)
+		{
+			var origPath = Paths.image(entry.target, false);
+			var targetKey:String = origPath.toString();
+
+			FunkinAssetCache.instance.forceUnloadAsset(targetKey);
+
+			var origBmp:Null<BitmapData> = loadSafeBitmap(origPath);
+			if (origBmp != null)
+			{
+				setCachedImage(targetKey, origBmp);
+			}
+		}
+	}
+
+	function setCachedImage(key:String, bitmap:Null<BitmapData>):Void
+	{
+		if (bitmap == null || bitmap.width <= 0 || bitmap.height <= 0) return;
+
+		if (!FunkinAssetCache.instance.validateBitmapData(bitmap))
+		{
+			@:privateAccess
+			if (bitmap.image == null && bitmap.__texture == null)
+			{
+				bitmap.toGPU(false);
+			}
+			if (!FunkinAssetCache.instance.validateBitmapData(bitmap)) return;
+		}
+
+		FunkinAssetCache.instance.forceUnloadAsset(key);
+		FunkinAssetCache.instance.permaCacheBitmapData(key, bitmap);
+
+		var newGraphic:FlxGraphic = FlxGraphic.fromBitmapData(bitmap, true, key);
+		newGraphic.destroyOnNoUse = false;
+		FunkinBitmapFrontend.instance.stagedFlxGraphic.cachePermanent(key, newGraphic);
+	}
 }

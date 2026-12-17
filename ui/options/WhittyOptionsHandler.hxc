@@ -7,6 +7,12 @@ import funkin.ui.options.PreferencesMenu;
 import funkin.save.ModSave;
 import funkin.data.freeplay.player.PlayerRegistry;
 import funkin.ui.freeplay.FreeplayState;
+import funkin.modding.module.ModuleHandler;
+import funkin.assets.Paths;
+import funkin.assets.Assets;
+import funkin.assets.FunkinBitmapFrontend;
+import flixel.FlxSprite;
+import flixel.graphics.FlxGraphic;
 
 // A main module that handles adding every option instead of having them all in separate scripts
 class WhittyPreferences extends Module
@@ -30,7 +36,8 @@ class WhittyPreferences extends Module
     super.onStateChangeEnd(callback);
 
     if (!(callback.targetState is OptionsState)) return;
-    var preferencePage:PreferencesMenu = callback.targetState.optionsCodex.addPage('whitty', new PreferencesMenu());
+    var optionsState:OptionsState = cast callback.targetState;
+    var preferencePage:PreferencesMenu = optionsState.optionsCodex.addPage('whitty', new PreferencesMenu());
     preferencePage.onExit.add(function()
     {
       FlxG.state.optionsCodex.switchPage('options');
@@ -39,7 +46,7 @@ class WhittyPreferences extends Module
     preferencePage.preferenceDesc = [];
     preferencePage.items.clear();
     preferencePage.preferenceItems.clear();
-    var optionspage = callback.targetState.optionsCodex.pages.get('options');
+    var optionspage = optionsState.optionsCodex.pages.get('options');
     var exit = optionspage.items.getItem("LAG ADJUSTMENT") ?? null;
     var option = optionspage.createItem("Whitty Options", function() FlxG.state.optionsCodex.switchPage('whitty'));
     if (exit != null)
@@ -53,16 +60,15 @@ class WhittyPreferences extends Module
       item.y = 100 + i * 100;
     }
 
-    var prefs = callback.targetState.optionsCodex.pages.get("whitty");
+    var prefs = optionsState.optionsCodex.pages.get("whitty");
     if (prefs != null)
     {
       prefs.createPrefItemEnum('Whitty Menu', "Switch between using Whitty's or FNF's menu themes.",
-        // ['Always On' => 'Always On', 'Off' => 'Off', 'Whitty Selected' => 'Whitty Selected'], function(value:String, oValue:String):Void {
-        // turn that option choice off sense no playable whitty yet
         ['Always On' => 'Always On', 'Off' => 'Off'], function(value:String, oValue:String):Void
       {
         save.data.WhittyMenu = value;
         save.flush();
+        syncWhittyMenuArt(optionsState);
       }, save.data.WhittyMenu);
       prefs.createPrefItemCheckbox('Whitty Shaders', "Enables shaders for some stages and characters\n(DISABLING WILL LOOK LIKE SHIT)",
         function(value:Bool):Void
@@ -75,6 +81,40 @@ class WhittyPreferences extends Module
         save.data.ballisticScreenShake = value;
         save.flush();
       }, save.data.ballisticScreenShake);
+    }
+  }
+
+  function syncWhittyMenuArt(optionsState:Null<OptionsState>):Void
+  {
+    WhittyMenuOption.instance.syncArtWithSave();
+
+    reloadOptionsMenuBG(optionsState);
+  }
+
+  function reloadOptionsMenuBG(optionsState:Null<OptionsState>):Void
+  {
+    if (optionsState == null || optionsState.members == null) return;
+
+    var targetKey:String = Paths.image('ui/main-menu/menu-bg', false).toString();
+    var newGraphic:Null<FlxGraphic> = FunkinBitmapFrontend.instance.get(targetKey);
+    if (newGraphic == null || !FunkinBitmapFrontend.instance.isValid(newGraphic))
+    {
+      newGraphic = Assets.getFlxGraphic(Paths.image('ui/main-menu/menu-bg', false));
+    }
+    if (newGraphic == null) return;
+
+    for (i in 0...optionsState.members.length)
+    {
+      var member = optionsState.members[i];
+      if (Std.isOfType(member, FlxSprite))
+      {
+        var spr:FlxSprite = cast member;
+        if (spr.graphic != null && spr.graphic.key == targetKey)
+        {
+          spr.loadGraphic(newGraphic);
+          break;
+        }
+      }
     }
   }
 }
