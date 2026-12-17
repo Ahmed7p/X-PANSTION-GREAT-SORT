@@ -10,6 +10,7 @@ import animate.internal.RenderTexture;
 import animate.internal.Timeline;
 import animate.internal.Layer;
 import animate.internal.Frame;
+import flixel.graphics.frames.FlxFrame;
 import flixel.math.FlxMatrix;
 import flixel.math.FlxMath;
 
@@ -254,8 +255,14 @@ class NeneStandingCharacter extends MultiAnimateAtlasCharacter
   {
     dumpSound();
     super.destroy();
-    while (wavelengths.length > 0)
-      wavelengths.shift().destroy();
+    if (wavelengths != null)
+    {
+      while (wavelengths.length > 0)
+      {
+        var w = wavelengths.shift();
+        if (w != null) w.destroy();
+      }
+    }
   }
 
   function transitionState():Void
@@ -310,27 +317,61 @@ class NeneStandingCharacter extends MultiAnimateAtlasCharacter
 
 class WavelengthHandler
 {
+  static var cachedFramesByName:Map<String, Array<FlxFrame>> = new haxe.ds.StringMap();
+
   public static function create(symbol:SymbolItem):WavelengthHandler
   {
-    var timeline:Timeline = new Timeline(null, symbol.timeline.parent, symbol.timeline.name);
-    Reflect.setField(timeline, "frameCount", symbol.timeline.frameCount);
+    if (symbol == null || symbol.timeline == null) return null;
+
+    var baseTimeline:Timeline = symbol.timeline;
+    var frameCount:Int = baseTimeline.frameCount;
+    if (frameCount <= 0) return null;
+
+    var symbolName:String = symbol.name ?? "";
+    var existingFrames:Array<FlxFrame> = (symbolName != "" && cachedFramesByName.exists(symbolName))
+      ? cachedFramesByName.get(symbolName)
+      : null;
+
+    var timeline:Timeline = new Timeline(null, baseTimeline.parent, baseTimeline.name);
+    Reflect.setField(timeline, "frameCount", frameCount);
 
     var layer:Layer = new Layer(timeline);
     timeline.layers.push(layer);
 
     var frame:Frame = new Frame(layer);
-    frame.duration = symbol.timeline.frameCount;
+    frame.duration = frameCount;
 
-    var handler:WavelengthHandler = new WavelengthHandler(symbol.timeline);
-    frame.add(handler.element);
+    var handler:WavelengthHandler = new WavelengthHandler(baseTimeline, existingFrames);
+    if (symbolName != "" && existingFrames == null && handler.frames != null && handler.frames.length > 0)
+    {
+      cachedFramesByName.set(symbolName, handler.frames);
+    }
+
+    if (handler.element != null)
+    {
+      frame.add(handler.element);
+    }
 
     layer.frames.push(frame);
 
     for (_ in 0...frame.duration)
       layer.frameIndices.push(0);
 
-    // This seems to NOR sometimes???
-    timeline._bounds = symbol.timeline.getWholeBounds(false, timeline._bounds);
+    try
+    {
+      var bounds = baseTimeline.getWholeBounds(false, null);
+      if (bounds != null)
+      {
+        timeline._bounds = bounds;
+      }
+    }
+    catch (_:Dynamic)
+    {
+      if (baseTimeline._bounds != null)
+      {
+        timeline._bounds = baseTimeline._bounds;
+      }
+    }
 
     symbol.timeline = timeline;
     return handler;
@@ -339,49 +380,73 @@ class WavelengthHandler
   public var element:AtlasInstance;
   public var visible(default, set):Bool;
 
-  var graphics:Array<FlxGraphic>;
+  var frames:Array<FlxFrame>;
   var timeline:Timeline;
 
-  public function new(timeline:Timeline)
+  public function new(timeline:Timeline, ?preCachedFrames:Array<FlxFrame>)
   {
     element = new AtlasInstance();
     element.matrix = new FlxMatrix();
     visible = true;
 
-    graphics = [];
-    cacheAllFrames(timeline);
+    if (preCachedFrames != null && preCachedFrames.length > 0)
+    {
+      frames = preCachedFrames;
+    }
+    else
+    {
+      frames = [];
+      cacheAllFrames(timeline);
+    }
   }
 
   public function drawFrame(frame:Int):Void
   {
-    if (element == null || graphics == null || graphics.length == 0) return;
+    if (element == null || frames == null || frames.length == 0) return;
     if (frame < 0) frame = 0;
-    if (frame >= graphics.length) frame = graphics.length - 1;
+    if (frame >= frames.length) frame = frames.length - 1;
 
-    var g:FlxGraphic = graphics[frame];
-    if (g == null || g.imageFrame == null || g.imageFrame.frame == null) return;
+    var f:FlxFrame = frames[frame];
+    if (f == null) return;
 
-    element.frame = g.imageFrame.frame;
+    element.frame = f;
   }
 
   function cacheAllFrames(timeline:Timeline):Void
   {
-    var renderTexture:RenderTexture = new RenderTexture(Math.ceil(timeline._bounds.width), Math.ceil(timeline._bounds.height));
+    var bx:Float = (timeline._bounds != null) ? timeline._bounds.x : 0;
+    var by:Float = (timeline._bounds != null) ? timeline._bounds.y : 0;
+    var bw:Float = (timeline._bounds != null) ? timeline._bounds.width : 1;
+    var bh:Float = (timeline._bounds != null) ? timeline._bounds.height : 1;
+
+    var w:Int = Math.max(1, Math.ceil(bw));
+    var h:Int = Math.max(1, Math.ceil(bh));
+    var renderTexture:RenderTexture = new RenderTexture(w, h);
     var oldFrame:Int = timeline.currentFrame;
 
     for (frame in 0...timeline.frameCount)
     {
-      renderTexture.init(Math.ceil(timeline._bounds.width), Math.ceil(timeline._bounds.height));
+      renderTexture.init(w, h);
       timeline.currentFrame = frame;
 
-      renderTexture.drawToCamera((camera, matrix) ->
+      try
       {
-        matrix.translate(-timeline._bounds.x, -timeline._bounds.y);
-        timeline.draw(camera, matrix, null, null, true, null);
-      });
-      renderTexture.render();
+        renderTexture.drawToCamera((camera, matrix) ->
+        {
+          matrix.translate(-bx, -by);
+          timeline.draw(camera, matrix, null, null, true, null);
+        });
+        renderTexture.render();
+      }
+      catch (_:Dynamic) {}
 
-      graphics.push(renderTexture.graphic);
+      var g:FlxGraphic = renderTexture.graphic;
+      var f:FlxFrame = null;
+      if (g != null)
+      {
+        f = (g.imageFrame != null && g.imageFrame.frame != null) ? g.imageFrame.frame : FlxFrame.fromGraphic(g);
+      }
+      frames.push(f);
 
       renderTexture._bitmaps.clear();
       renderTexture._currentBitmap = null;
@@ -393,20 +458,16 @@ class WavelengthHandler
 
   function set_visible(value:Bool):Bool
   {
-    element.visible = value;
+    if (element != null) element.visible = value;
     visible = value;
     return value;
   }
 
   public function destroy():Void
   {
-    for (graphic in graphics)
-    {
-      graphic.bitmap.__texture.dispose();
-      graphic.bitmap.dispose();
-    }
-
-    graphics = null;
+    // Keep cached frames alive so retries/reloads don't lose them or trip getBounds
+    frames = null;
     element = null;
+    timeline = null;
   }
 }
