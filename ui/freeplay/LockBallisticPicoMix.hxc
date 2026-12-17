@@ -60,8 +60,8 @@ class LockBallisticPicoMix extends Module
       sprite.kill();
       event.targetState.grpCapsules.members[0].add(sprite);
 
-      whittyLaughingSound = FunkinSound.loadSound(Paths.sound("ui/freeplay/whittylaughing"), {volume: 0.5});
-      whittyLaughingSoundRare = FunkinSound.loadSound(Paths.sound("ui/freeplay/whittyGooLaugh"));
+      whittyLaughingSound = FunkinSound.loadSound(Paths.sound("ui/freeplay/whittylaughing"), {volume: 0.5, autoDestroy: false});
+      whittyLaughingSoundRare = FunkinSound.loadSound(Paths.sound("ui/freeplay/whittyGooLaugh"), {autoDestroy: false});
     }
   }
 
@@ -109,7 +109,7 @@ class LockBallisticPicoMix extends Module
       changedCapsules.set(cap, lock);
       cap.onConfirm = () ->
       {
-        FunkinSound.playOnce(Paths.sound("ui/character-select/sounds/locked"), {volume: 0.5});
+        FunkinSound.playOnce(Paths.sound("ui/character-select/sounds/locked"), {volume: 0.5, autoDestroy: false});
 
         whittyLaughingSound?.stop();
         whittyLaughingSoundRare?.stop();
