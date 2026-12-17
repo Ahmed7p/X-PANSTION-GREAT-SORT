@@ -142,11 +142,12 @@ class LockBallisticPicoMix extends Module
       if (capsule.members == null) continue;
 
       if (capsule.members.contains(lock)) capsule.remove(lock);
-      capsule.forEachAlive((member) ->
+      for (member in capsule.members)
       {
+        if (member == null || !member.alive) continue;
         if (member.shader == grayscaleShader || member.shader == adjustColorShader) member.shader = null;
-        if (member is Lock) capsule.remove(member); // The game can be a stupid fat chud sometimes
-      }, true);
+        if (member is Lock) capsule.remove(member);
+      }
       // WHY doesn't this reset correctly
       if (capsule.songText.blurredText.shader == adjustColorShader) capsule.songText.blurredText.shader = null;
       if (capsule.songText.whiteText.shader == adjustColorShader) capsule.songText.whiteText.shader = null;
