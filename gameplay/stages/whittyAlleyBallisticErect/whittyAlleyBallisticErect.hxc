@@ -12,6 +12,22 @@ import funkin.assets.Paths;
 
 class WhittyAlleyBallisticErectStage extends WhittyAlleyErectStage
 {
+  public static function queryAssets(type:AssetType, stageId:String):Array<AssetPath>
+  {
+    var results = WhittyAlleyErectStage.queryAssets(type, stageId);
+
+    switch (type)
+    {
+      case "TEXT":
+        results.push(Paths.frag("ui/shaders/chromaticAberrationShader"));
+
+      default:
+        // nothing
+    }
+
+    return results;
+  }
+  
   var rimShader:DropShadowShader;
   var ballisticShader:FlxRuntimeShader;
   var thefunnyeffect:StageProp;

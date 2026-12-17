@@ -17,6 +17,23 @@ import StringTools;
 
 class WhittyAlleyErectStage extends Stage
 {
+  public static function queryAssets(type:AssetType, stageId:String):Array<AssetPath>
+  {
+    var results = Stage.queryAssets(type, stageId);
+
+    switch (type)
+    {
+      case "SOUND":
+        results.push(Paths.sound('gameplay/stages/whittyAlleyErect/sounds/carPass0'));
+        results.push(Paths.sound('gameplay/stages/whittyAlleyErect/sounds/carPass1'));
+
+      default:
+        // nothing
+    }
+
+    return results;
+  }
+  
   var save:ModSave;
 
   public function new()
