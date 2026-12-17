@@ -51,7 +51,7 @@
     {
       "name": "singRIGHT-alt",
       "prefix": "bfWhittyAltRight",
-      "assetPath": "shared:characters/bfWhittyAlts",
+      "assetPath": "gameplay/characters/bf-whitty/bfWhittyAlts",
       "offsets": [46, 2]
     },
     {
