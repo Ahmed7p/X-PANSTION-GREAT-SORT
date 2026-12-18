@@ -6,6 +6,9 @@
   "flipX": true,
   "offsets": [17, 14],
   "cameraOffsets": [-18, 36],
+  "healthIcon": {
+    "id": "bf"
+  },
   "death": {
     "cameraOffsets": [-73, 42]
   },
