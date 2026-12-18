@@ -1,20 +1,80 @@
 package whitty.options;
 
 import funkin.modding.module.Module;
-import funkin.ui.options.OptionsState;
-import funkin.save.Save;
-import funkin.ui.options.PreferencesMenu;
 import funkin.save.ModSave;
-import funkin.data.freeplay.player.PlayerRegistry;
-import funkin.ui.freeplay.FreeplayState;
-import funkin.modding.module.ModuleHandler;
-import funkin.assets.Paths;
-import funkin.assets.Assets;
-import funkin.assets.FunkinBitmapFrontend;
-import flixel.FlxSprite;
-import flixel.graphics.FlxGraphic;
+import funkin.ui.options.OptionsState;
+import funkin.ui.options.PreferencesMenu;
+import flixel.FlxG;
 
-// A main module that handles adding every option instead of having them all in separate scripts
+class WhittyPreferencesMenu extends PreferencesMenu
+{
+  var save:ModSave;
+  var onMenuChange:Null<(OptionsState) -> Void>;
+
+  public function new(save:ModSave, ?onMenuChange:(OptionsState) -> Void)
+  {
+    this.save = save;
+    this.onMenuChange = onMenuChange;
+    super();
+  }
+
+  public function rebuildWhittyItems(optionsState:OptionsState):Void
+  {
+    if (items != null)
+    {
+      items.forEach(function(item)
+      {
+        if (item != null) item.destroy();
+      });
+      items.clear();
+    }
+
+    if (preferenceItems != null)
+    {
+      preferenceItems.forEach(function(spr)
+      {
+        if (spr != null) spr.destroy();
+      });
+      preferenceItems.clear();
+    }
+
+    preferenceDesc = [];
+
+    createPrefItemEnum('Whitty Menu', "Switch between using Whitty's or FNF's menu themes.",
+      ['Always On' => 'Always On', 'Off' => 'Off'], function(value:String, oValue:String):Void
+      {
+        save.data.WhittyMenu = value;
+        save.flush();
+        if (onMenuChange != null) onMenuChange(optionsState);
+      }, save.data.WhittyMenu);
+
+    createPrefItemCheckbox('Whitty Shaders', "Enables shaders for some stages and characters\n(DISABLING WILL LOOK LIKE SHIT)",
+      function(value:Bool):Void
+      {
+        save.data.whittyShaders = value;
+        save.flush();
+      }, save.data.whittyShaders);
+
+    createPrefItemCheckbox('Ballistic Screen Shake', "Toggles on or off the screen shake during Ballistic",
+      function(value:Bool):Void
+      {
+        save.data.ballisticScreenShake = value;
+        save.flush();
+      }, save.data.ballisticScreenShake);
+
+    if (preferenceDesc.length > 0)
+    {
+      updatePrefDescription(preferenceDesc[0]);
+    }
+
+    onExit.removeAll();
+    onExit.add(function()
+    {
+      optionsState.optionsCodex.switchPage('options');
+    });
+  }
+}
+
 class WhittyPreferences extends Module
 {
   var save:ModSave;
@@ -31,90 +91,40 @@ class WhittyPreferences extends Module
     save.flush();
   }
 
-  function onStateChangeEnd(callback)
+  override function onStateChangeEnd(callback)
   {
     super.onStateChangeEnd(callback);
 
     if (!(callback.targetState is OptionsState)) return;
-    var optionsState:OptionsState = cast callback.targetState;
-    var preferencePage:PreferencesMenu = optionsState.optionsCodex.addPage('whitty', new PreferencesMenu());
-    preferencePage.onExit.add(function()
-    {
-      FlxG.state.optionsCodex.switchPage('options');
-    });
+    var optionsState:OptionsState = callback.targetState;
 
-    preferencePage.preferenceDesc = [];
-    preferencePage.items.clear();
-    preferencePage.preferenceItems.clear();
+    var whittyPage = new WhittyPreferencesMenu(save, syncWhittyMenuArt);
+    optionsState.optionsCodex.addPage('whitty', whittyPage);
+    whittyPage.rebuildWhittyItems(optionsState);
+
     var optionspage = optionsState.optionsCodex.pages.get('options');
-    var exit = optionspage.items.getItem("LAG ADJUSTMENT") ?? null;
-    var option = optionspage.createItem("Whitty Options", function() FlxG.state.optionsCodex.switchPage('whitty'));
+    if (optionspage == null) return;
+
+    var exit = optionspage.items.getItem("LAG ADJUSTMENT");
+    var option = optionspage.createItem("Whitty Options", function() optionsState.optionsCodex.switchPage('whitty'));
     if (exit != null)
     {
       optionspage.items.members.remove(option);
       optionspage.items.members.insert(optionspage.items.members.indexOf(exit), option);
     }
+
     for (i in 0...optionspage.items.members.length)
     {
       var item = optionspage.items.members[i];
-      item.y = 100 + i * 100;
-    }
-
-    var prefs = optionsState.optionsCodex.pages.get("whitty");
-    if (prefs != null)
-    {
-      prefs.createPrefItemEnum('Whitty Menu', "Switch between using Whitty's or FNF's menu themes.",
-        ['Always On' => 'Always On', 'Off' => 'Off'], function(value:String, oValue:String):Void
-      {
-        save.data.WhittyMenu = value;
-        save.flush();
-        syncWhittyMenuArt(optionsState);
-      }, save.data.WhittyMenu);
-      prefs.createPrefItemCheckbox('Whitty Shaders', "Enables shaders for some stages and characters\n(DISABLING WILL LOOK LIKE SHIT)",
-        function(value:Bool):Void
-        {
-          save.data.whittyShaders = value;
-          save.flush();
-        }, save.data.whittyShaders);
-      prefs.createPrefItemCheckbox('Ballistic Screen Shake', "Toggles on or off the screen shake during Ballistic", function(value:Bool):Void
-      {
-        save.data.ballisticScreenShake = value;
-        save.flush();
-      }, save.data.ballisticScreenShake);
+      if (item != null) item.y = 100 + i * 100;
     }
   }
 
   function syncWhittyMenuArt(optionsState:Null<OptionsState>):Void
   {
-    WhittyMenuOption.instance.syncArtWithSave();
-
-    reloadOptionsMenuBG(optionsState);
-  }
-
-  function reloadOptionsMenuBG(optionsState:Null<OptionsState>):Void
-  {
-    if (optionsState == null || optionsState.members == null) return;
-
-    var targetKey:String = Paths.image('ui/main-menu/menu-bg', false).toString();
-    var newGraphic:Null<FlxGraphic> = FunkinBitmapFrontend.instance.get(targetKey);
-    if (newGraphic == null || !FunkinBitmapFrontend.instance.isValid(newGraphic))
+    if (WhittyMenuOption.instance != null)
     {
-      newGraphic = Assets.getFlxGraphic(Paths.image('ui/main-menu/menu-bg', false));
-    }
-    if (newGraphic == null) return;
-
-    for (i in 0...optionsState.members.length)
-    {
-      var member = optionsState.members[i];
-      if (Std.isOfType(member, FlxSprite))
-      {
-        var spr:FlxSprite = cast member;
-        if (spr.graphic != null && spr.graphic.key == targetKey)
-        {
-          spr.loadGraphic(newGraphic);
-          break;
-        }
-      }
+      WhittyMenuOption.instance.syncArtWithState(optionsState ?? FlxG.state);
     }
   }
 }
