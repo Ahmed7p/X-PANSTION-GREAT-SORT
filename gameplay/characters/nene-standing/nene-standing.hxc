@@ -328,9 +328,7 @@ class WavelengthHandler
     if (frameCount <= 0) return null;
 
     var symbolName:String = symbol.name ?? "";
-    var existingFrames:Array<FlxFrame> = (symbolName != "" && cachedFramesByName.exists(symbolName))
-      ? cachedFramesByName.get(symbolName)
-      : null;
+    var existingFrames:Array<FlxFrame> = (symbolName != "" && cachedFramesByName.exists(symbolName)) ? cachedFramesByName.get(symbolName) : null;
 
     var timeline:Timeline = new Timeline(null, baseTimeline.parent, baseTimeline.name);
     Reflect.setField(timeline, "frameCount", frameCount);
