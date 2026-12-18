@@ -65,7 +65,7 @@ class CameraPanelEvent extends SongEvent
         if (PlayState.instance.isMinimalMode) return;
         if (!PlayState.instance.initialized) return;
 
-        var type:Int = data.getInt('type') ?? DEFAULT_TYPE;
+        var type:Int = data.getBool('type') ?? DEFAULT_TYPE;
         var char:Int = data.getInt('char') ?? DEFAULT_TARGET;
 
         var posX:Float = data.getFloat('x') ?? DEFAULT_X_POSITION;
@@ -237,6 +237,7 @@ class CameraPanelEvent extends SongEvent
     {
         super.onDestroy(event);
         FlxG.cameras.remove(camPanel, false);
+        camPanel = null;
     }
 
     public override function onGameOver(event:ScriptEvent):Void
